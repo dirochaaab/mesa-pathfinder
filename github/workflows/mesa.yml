@@ -1,0 +1,57 @@
+name: Mesa Pathfinder
+
+on:
+  push:
+    paths:
+      - "migracao.zip"
+  workflow_dispatch:
+    inputs:
+      acao:
+        description: "O que fazer"
+        type: choice
+        default: gerar-chave
+        options:
+          - gerar-chave
+          - gerar-apk
+
+permissions:
+  contents: write
+
+jobs:
+  aplicar:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Aplicar migracao.zip
+        run: |
+          mkdir -p /tmp/mig
+          unzip -q -o migracao.zip -d /tmp/mig
+          bash /tmp/mig/tools/aplicar.sh /tmp/mig
+
+  mobile:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Executar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash mobile/build.sh "${{ inputs.acao }}"
+      - name: Guardar o APK
+        if: inputs.acao == 'gerar-apk'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mesa-pathfinder-apk
+          path: mobile/mesa-pathfinder.apk
