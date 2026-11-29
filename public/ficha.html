@@ -939,7 +939,7 @@ input:focus,select:focus,textarea:focus{background:#fffdf7!important;}
 </head>
 <body>
 
-<input type="file" id="jsonFile" accept=".json" style="display:none" onchange="importJSON(event)">
+<input type="file" id="jsonFile" accept=".json,.html,.htm" style="display:none" onchange="importJSON(event)">
 
 <main class="container">
 
@@ -2524,7 +2524,13 @@ function importJSON(e) {
   const reader = new FileReader();
   reader.onload = function(evt) {
     try {
-      const loaded = JSON.parse(evt.target.result);
+      let text = String(evt.target.result || '');
+      if (text.trim().startsWith('<')) {
+        const doc = new DOMParser().parseFromString(text, 'text/html');
+        text = (doc.getElementById('embeddedStateScript') || {}).textContent || 'null';
+      }
+      const loaded = JSON.parse(text);
+      if (!loaded || typeof loaded !== 'object') throw new Error('vazio');
       mergeIntoState(loaded);
       initAll();
       saveState();
@@ -2750,11 +2756,33 @@ document.addEventListener('visibilitychange', () => {
 if (__EMBED) {
   __DEFAULT_STATE_JSON = JSON.stringify(state);
   window.addEventListener('message', (ev) => {
-    if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'sheet-load') return;
+    if (ev.origin !== location.origin || !ev.data) return;
+    if (ev.data.type === 'sheet-import' && ev.data.state) {
+      state = JSON.parse(__DEFAULT_STATE_JSON);
+      mergeIntoState(ev.data.state); initAll(); saveState();
+      showToast('Ficha importada com sucesso!');
+      return;
+    }
+    if (ev.data.type !== 'sheet-load') return;
     state = JSON.parse(__DEFAULT_STATE_JSON);
-    if (ev.data.state && Object.keys(ev.data.state).length) mergeIntoState(ev.data.state);
-    else migrateLegacyClassLevel(state.fields);
+    if (ev.data.state && Object.keys(ev.data.state).length) { mergeIntoState(ev.data.state); initAll(); return; }
+    migrateLegacyClassLevel(state.fields);
     initAll();
+    // Ficha nova na nuvem: recupera a ficha antiga salva neste aparelho, se houver
+    const adopt = (raw) => {
+      try {
+        const old = raw && JSON.parse(raw);
+        if (old && typeof old === 'object' && old.fields) {
+          mergeIntoState(old); initAll(); saveState();
+          showToast('Sua ficha anterior foi recuperada!');
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    };
+    let local = null;
+    try { local = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+    if (!adopt(local)) loadStateFromIDB(STORAGE_KEY).then(adopt);
   });
   initAll();
   window.parent.postMessage({ type: 'sheet-ready' }, location.origin);
