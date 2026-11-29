@@ -26,7 +26,6 @@ function Ficha() {
     <div className="flex min-h-screen flex-col">
       <AppHeader
         title={`${sheet.data.characterName || "Personagem"} · ${sheet.data.playerName}`}
-        back={<Link to="/mesa/$id" params={{ id: sheet.data.campaignId }}>← Voltar à mesa</Link>}
       />
       <SheetFrame sheetId={sheet.data.id} initial={sheet.data.data} />
     </div>
