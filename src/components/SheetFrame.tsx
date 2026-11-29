@@ -43,6 +43,8 @@ export function SheetFrame({ sheetId, initial, canImport = false }: { sheetId: s
     }
   }
 
+  const sheetSrc = `${import.meta.env.BASE_URL}ficha.html?embed=1`;
+
   return (
     <div className="relative flex-1">
       {canImport && (
@@ -63,7 +65,7 @@ export function SheetFrame({ sheetId, initial, canImport = false }: { sheetId: s
       <span className="pointer-events-none absolute right-3 top-2 z-10 rounded bg-card/90 px-2 py-1 text-[11px] text-muted-foreground">
         {status === "saving" ? "Salvando…" : status === "saved" ? "Salvo na nuvem" : status === "error" ? "Erro ao salvar" : ""}
       </span>
-      <iframe ref={ref} title="Ficha de personagem" src="/ficha.html?embed=1" className="h-[calc(100vh-64px)] w-full border-0" />
+      <iframe ref={ref} title="Ficha de personagem" src={sheetSrc} className="h-[calc(100vh-64px)] w-full border-0" />
     </div>
   );
 }
