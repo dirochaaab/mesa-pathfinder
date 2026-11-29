@@ -5,26 +5,43 @@ import { saveSheet } from "@/lib/mesa-db";
 export function SheetFrame({ sheetId, initial, canImport = false }: { sheetId: string; initial: unknown; canImport?: boolean }) {
   const ref = useRef<HTMLIFrameElement>(null);
   const initialRef = useRef(initial);
+  const latestStateRef = useRef<Record<string, unknown> | null>(null);
+  const hasDirtyRef = useRef(false);
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
 
   useEffect(() => {
+    function persistNow(stateData: Record<string, unknown>) {
+      hasDirtyRef.current = false;
+      setStatus("saving");
+      return saveSheet(sheetId, stateData)
+        .then(() => setStatus("saved"))
+        .catch((e: unknown) => {
+          console.error("Erro ao salvar a ficha", e);
+          setStatus("error");
+        });
+    }
+
     function onMessage(ev: MessageEvent) {
-      if (ev.origin !== window.location.origin || ev.source !== ref.current?.contentWindow) return;
+      if (ev.origin !== window.location.origin) return;
       const msg = ev.data as { type?: string; state?: Record<string, unknown> };
       if (msg.type === "sheet-ready") {
         ref.current?.contentWindow?.postMessage({ type: "sheet-load", state: initialRef.current }, window.location.origin);
       } else if (msg.type === "sheet-save" && msg.state) {
-        setStatus("saving");
-        saveSheet(sheetId, msg.state)
-          .then(() => setStatus("saved"))
-          .catch((e: unknown) => {
-            console.error("Erro ao salvar a ficha", e);
-            setStatus("error");
-          });
+        latestStateRef.current = msg.state;
+        hasDirtyRef.current = true;
+        void persistNow(msg.state);
       }
     }
+
     window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
+
+    return () => {
+      window.removeEventListener("message", onMessage);
+      // Garante envio final ao Firestore se o usuário clicar em "← Mesas" enquanto ainda havia alteração pendente
+      if (hasDirtyRef.current && latestStateRef.current) {
+        void saveSheet(sheetId, latestStateRef.current);
+      }
+    };
   }, [sheetId]);
 
   async function importFile(file: File) {
