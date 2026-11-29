@@ -1,3 +1,4 @@
+
 name: Deploy GitHub Pages
 on:
   push:
@@ -19,8 +20,13 @@ jobs:
       - run: bun run build
         env:
           GITHUB_PAGES: "1"
+      - name: Localizar pasta do site
+        id: find-dist
+        run: |
+          DIR=$(find . -maxdepth 4 -name "index.html" -not -path "./node_modules/*" -not -path "./mobile/*" -not -path "./client/*" -not -path "./public/*" | head -n 1 | xargs dirname)
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          echo "Pasta encontrada: $DIR"
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/client
+          path: ${{ steps.find-dist.outputs.dir }}
       - uses: actions/deploy-pages@v4
-      
