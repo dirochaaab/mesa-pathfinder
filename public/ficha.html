@@ -2742,29 +2742,29 @@ function initAll() {
   recalcAll();
 }
 
-    let autoSaveTimer = null;
+        let autoSaveTimer = null;
     function triggerAutoSave() {
       clearTimeout(autoSaveTimer);
       autoSaveTimer = setTimeout(() => {
         syncAllGenericFields();
         saveState();
-      }, 400);
+      }, 100);
     }
 
     document.addEventListener('input', triggerAutoSave, true);
     document.addEventListener('change', triggerAutoSave, true);
 
-    window.addEventListener('pagehide', () => {
+    function flushBeforeExit() {
       clearTimeout(autoSaveTimer);
       syncAllGenericFields();
       saveState();
-    });
+    }
+
+    window.addEventListener('pagehide', flushBeforeExit);
+    window.addEventListener('beforeunload', flushBeforeExit);
+    window.addEventListener('unload', flushBeforeExit);
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') {
-        clearTimeout(autoSaveTimer);
-        syncAllGenericFields();
-        saveState();
-      }
+      if (document.visibilityState === 'hidden') flushBeforeExit();
     });
 
     if (__EMBED) {
