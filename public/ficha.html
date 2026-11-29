@@ -2742,16 +2742,30 @@ function initAll() {
   recalcAll();
 }
 
-window.addEventListener('pagehide', () => {
-  syncAllGenericFields();
-  saveState();
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') {
-    syncAllGenericFields();
-    saveState();
-  }
-});
+    let autoSaveTimer = null;
+    function triggerAutoSave() {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        syncAllGenericFields();
+        saveState();
+      }, 400);
+    }
+
+    document.addEventListener('input', triggerAutoSave, true);
+    document.addEventListener('change', triggerAutoSave, true);
+
+    window.addEventListener('pagehide', () => {
+      clearTimeout(autoSaveTimer);
+      syncAllGenericFields();
+      saveState();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        clearTimeout(autoSaveTimer);
+        syncAllGenericFields();
+        saveState();
+      }
+    });
 
     if (__EMBED) {
       __DEFAULT_STATE_JSON = JSON.stringify(state);
@@ -2772,7 +2786,6 @@ document.addEventListener('visibilitychange', () => {
           migrateLegacyClassLevel(state.fields);
           initAll();
         } else {
-          // Ficha nova na nuvem: recupera a ficha anterior local se existir
           const adopt = (raw) => {
             try {
               const old = raw && JSON.parse(raw);
