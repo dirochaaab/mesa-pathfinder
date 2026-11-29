@@ -89,7 +89,7 @@ function PlayerView({ mesaId, name }: { mesaId: string; name: string }) {
   });
   return (
     <div className="flex min-h-screen flex-col">
-      <AppHeader title={name} back={<Link to="/mesas">← Mesas</Link>} />
+      <AppHeader title={name} />
       {sheet.isLoading && <p className="p-6 text-sm text-muted-foreground">Abrindo sua ficha…</p>}
       {sheet.isError && <p className="p-6 text-sm text-destructive">Não foi possível abrir sua ficha.</p>}
       {sheet.data && <SheetFrame sheetId={sheet.data.id} initial={sheet.data.data} canImport />}
