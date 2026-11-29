@@ -43,8 +43,6 @@ export async function signInWithGoogle(): Promise<void> {
   const { GoogleAuthProvider, signInWithCredential, signInWithPopup } = await import("firebase/auth");
   if (isNativeApp()) {
     const { FirebaseAuthentication } = await import("@capacitor-firebase/authentication");
-    // capacitor.config.json usa skipNativeAuth: o plugin só devolve o token do Google
-    // e quem cria a sessão é o SDK web do Firebase (a mesma usada pelo Firestore).
     const result = await FirebaseAuthentication.signInWithGoogle();
     const idToken = result.credential?.idToken;
     if (!idToken) throw new Error("O Google não devolveu o token de login.");
@@ -52,6 +50,31 @@ export async function signInWithGoogle(): Promise<void> {
     return;
   }
   await signInWithPopup(auth, new GoogleAuthProvider());
+}
+
+/** Entrar com e-mail e senha já cadastrados. */
+export async function signInWithEmail(email: string, password: string): Promise<void> {
+  const auth = await getAuthInstance();
+  const { signInWithEmailAndPassword } = await import("firebase/auth");
+  await signInWithEmailAndPassword(auth, email.trim(), password);
+}
+
+/** Criar uma nova conta com nome, e-mail e senha. */
+export async function signUpWithEmail(name: string, email: string, password: string): Promise<void> {
+  const auth = await getAuthInstance();
+  const { createUserWithEmailAndPassword, updateProfile } = await import("firebase/auth");
+  const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  const nomeLimpo = name.trim();
+  if (nomeLimpo) {
+    await updateProfile(cred.user, { displayName: nomeLimpo });
+  }
+}
+
+/** Enviar e-mail para redefinir a senha. */
+export async function resetPassword(email: string): Promise<void> {
+  const auth = await getAuthInstance();
+  const { sendPasswordResetEmail } = await import("firebase/auth");
+  await sendPasswordResetEmail(auth, email.trim());
 }
 
 export async function signOutUser(): Promise<void> {
@@ -68,7 +91,7 @@ export async function signOutUser(): Promise<void> {
   }
 }
 
-/** Texto amigável para um erro de login; null quando a própria pessoa cancelou. */
+/** Texto amigável para um erro de login/cadastro; null quando a própria pessoa cancelou. */
 export function mensagemDeErro(e: unknown): string | null {
   const err = e as { code?: unknown; message?: unknown } | null;
   const code = typeof err?.code === "string" ? err.code : "";
@@ -78,5 +101,12 @@ export function mensagemDeErro(e: unknown): string | null {
   if (code === "auth/popup-blocked") return "O navegador bloqueou a janela de login. Libere pop-ups para este site e tente de novo.";
   if (code === "auth/unauthorized-domain") return "Este endereço ainda não está autorizado no Firebase (Authentication → Configurações → Domínios autorizados).";
   if (code === "auth/network-request-failed") return "Sem conexão. Confira a internet e tente de novo.";
-  return "Não foi possível entrar com o Google. Tente novamente.";
+  if (code === "auth/invalid-email") return "Digite um endereço de e-mail válido.";
+  if (code === "auth/user-not-found" || code === "auth/wrong-password" || code === "auth/invalid-credential") {
+    return "E-mail ou senha incorretos.";
+  }
+  if (code === "auth/email-already-in-use") return "Este e-mail já está cadastrado. Tente entrar ou recuperar a senha.";
+  if (code === "auth/weak-password") return "A senha precisa ter pelo menos 6 caracteres.";
+  if (code === "auth/too-many-requests") return "Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.";
+  return "Não foi possível concluir o acesso. Tente novamente.";
 }
