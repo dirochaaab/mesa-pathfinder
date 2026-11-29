@@ -2773,23 +2773,40 @@ if (__EMBED) {
       try {
         const old = raw && JSON.parse(raw);
         if (old && typeof old === 'object' && old.fields) {
-          mergeIntoState(old); initAll(); saveState();
-          showToast('Sua ficha anterior foi recuperada!');
-          return true;
-        }
-      } catch (e) {}
-      return false;
-    };
-    let local = null;
-    try { local = localStorage.getItem(STORAGE_KEY); } catch (e) {}
-    if (!adopt(local)) loadStateFromIDB(STORAGE_KEY).then(adopt);
-  });
-  initAll();
-  window.parent.postMessage({ type: 'sheet-ready' }, location.origin);
-} else {
-  loadInitialState();
-  initAll();
-}
-</script>
+                  mergeIntoState(ev.data.state); initAll();
+        showToast('Ficha importada com sucesso!');
+        return;
+      }
+      if (ev.data.type !== 'sheet-load') return;
+      state = JSON.parse(__DEFAULT_STATE_JSON);
+      if (ev.data.state && Object.keys(ev.data.state).length > 0) {
+        mergeIntoState(ev.data.state);
+        migrateLegacyClassLevel(state.fields);
+        initAll();
+      } else {
+        // Ficha nova na nuvem: recupere a ficha anterior local se existir
+        const adopt = (raw) => {
+          try {
+            const old = raw && JSON.parse(raw);
+            if (old && typeof old === 'object') {
+              mergeIntoState(old); initAll(); saveState();
+              showToast('Sua ficha anterior foi recuperada!');
+              return true;
+            }
+          } catch (e) {}
+          return false;
+        };
+        let local = null;
+        try { local = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+        if (!adopt(local)) loadStateFromIDB(STORAGE_KEY, (idbVal) => adopt(idbVal));
+      }
+      initAll();
+      window.parent.postMessage({ type: 'sheet-ready' }, '*');
+    } else {
+      loadInitialState();
+      initAll();
+    }
+  </script>
 </body>
 </html>
+
