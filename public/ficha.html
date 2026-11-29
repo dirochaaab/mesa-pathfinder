@@ -2742,7 +2742,7 @@ function initAll() {
   recalcAll();
 }
 
-        let autoSaveTimer = null;
+            let autoSaveTimer = null;
     function triggerAutoSave() {
       clearTimeout(autoSaveTimer);
       autoSaveTimer = setTimeout(() => {
@@ -2751,14 +2751,15 @@ function initAll() {
       }, 100);
     }
 
-    document.addEventListener('input', triggerAutoSave, true);
-    document.addEventListener('change', triggerAutoSave, true);
-
     function flushBeforeExit() {
       clearTimeout(autoSaveTimer);
       syncAllGenericFields();
       saveState();
     }
+
+    document.addEventListener('input', triggerAutoSave, true);
+    document.addEventListener('change', flushBeforeExit, true);
+    document.addEventListener('blur', flushBeforeExit, true);
 
     window.addEventListener('pagehide', flushBeforeExit);
     window.addEventListener('beforeunload', flushBeforeExit);
@@ -2766,6 +2767,7 @@ function initAll() {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') flushBeforeExit();
     });
+
 
     if (__EMBED) {
       __DEFAULT_STATE_JSON = JSON.stringify(state);
