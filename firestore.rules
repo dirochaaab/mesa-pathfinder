@@ -1,0 +1,108 @@
+rules_version = '2';
+
+// Regras de acesso do Mesa Pathfinder.
+//  - Cada pessoa vê e edita só a própria ficha.
+//  - O mestre de uma mesa (campaigns/{mesa}.masterId) vê e edita as fichas de todos os jogadores dela.
+//  - Para entrar numa mesa é preciso saber o código (confirmado aqui, não no app).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function campaignPath(cid) {
+      return /databases/$(database)/documents/campaigns/$(cid);
+    }
+
+    function isMaster(cid) {
+      return signedIn() && get(campaignPath(cid)).data.masterId == request.auth.uid;
+    }
+
+    function isMember(cid) {
+      return signedIn() && exists(/databases/$(database)/documents/campaigns/$(cid)/members/$(request.auth.uid));
+    }
+
+    // Código → mesa. Só dá para ler um código sabendo qual é (nada de listar).
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['campaignId', 'name'])
+        && request.resource.data.campaignId is string
+        && getAfter(campaignPath(request.resource.data.campaignId)).data.masterId == request.auth.uid
+        && getAfter(campaignPath(request.resource.data.campaignId)).data.code == code;
+      allow update, delete: if false;
+    }
+
+    // Mesas em que cada jogador entrou (lista pessoal).
+    match /users/{uid}/mesas/{cid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'joinedAt'])
+        && request.resource.data.name is string
+        && existsAfter(/databases/$(database)/documents/campaigns/$(cid)/members/$(uid));
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /campaigns/{cid} {
+      allow get: if signedIn() && (resource.data.masterId == request.auth.uid || isMember(cid));
+      allow list: if signedIn() && resource.data.masterId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'code', 'masterId', 'createdAt'])
+        && request.resource.data.masterId == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.code is string
+        && request.resource.data.code.size() == 6
+        && request.resource.data.createdAt == request.time;
+      allow update: if signedIn()
+        && resource.data.masterId == request.auth.uid
+        && request.resource.data.masterId == resource.data.masterId
+        && request.resource.data.code == resource.data.code;
+      allow delete: if signedIn() && resource.data.masterId == request.auth.uid;
+
+      // Quem entrou na mesa. Entrar exige o código certo (campo "code").
+      match /members/{uid} {
+        allow get: if signedIn() && (request.auth.uid == uid || isMaster(cid));
+        allow list: if isMaster(cid);
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['userId', 'displayName', 'code', 'joinedAt'])
+          && request.resource.data.userId == uid
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() <= 120
+          && request.resource.data.code == get(campaignPath(cid)).data.code
+          && request.resource.data.joinedAt == request.time;
+        allow update: if false;
+        allow delete: if signedIn() && (request.auth.uid == uid || isMaster(cid));
+      }
+
+      // Resumo da ficha (nome do personagem + retrato) usado na lista do mestre.
+      match /sheets/{uid} {
+        allow get: if signedIn() && (request.auth.uid == uid || isMaster(cid));
+        allow list: if isMaster(cid);
+        allow create: if signedIn() && request.auth.uid == uid && isMember(cid)
+          && request.resource.data.userId == uid
+          && request.resource.data.keys().hasOnly(['userId', 'playerName', 'characterName', 'portrait', 'updatedAt']);
+        allow update: if signedIn() && (request.auth.uid == uid || isMaster(cid))
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.keys().hasOnly(['userId', 'playerName', 'characterName', 'portrait', 'updatedAt']);
+        allow delete: if signedIn() && (request.auth.uid == uid || isMaster(cid));
+      }
+
+      // Ficha completa (texto JSON com todos os campos).
+      match /sheetData/{uid} {
+        allow get: if signedIn() && (request.auth.uid == uid || isMaster(cid));
+        allow list: if isMaster(cid);
+        allow create: if signedIn() && request.auth.uid == uid && isMember(cid)
+          && request.resource.data.userId == uid
+          && request.resource.data.keys().hasOnly(['userId', 'json', 'updatedAt']);
+        allow update: if signedIn() && (request.auth.uid == uid || isMaster(cid))
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.keys().hasOnly(['userId', 'json', 'updatedAt']);
+        allow delete: if signedIn() && (request.auth.uid == uid || isMaster(cid));
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { signOutUser } from "@/lib/auth";
 
 export function AppHeader({ title, back }: { title: string; back?: ReactNode }) {
   const navigate = useNavigate();
@@ -9,7 +9,7 @@ export function AppHeader({ title, back }: { title: string; back?: ReactNode }) 
   async function signOut() {
     await queryClient.cancelQueries();
     queryClient.clear();
-    await supabase.auth.signOut();
+    await signOutUser();
     navigate({ to: "/", replace: true });
   }
   return (

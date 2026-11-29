@@ -9,10 +9,15 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// MESA_APK=1 (definido só por mobile/site.sh) gera o site em modo SPA, sem servidor, para ser
+// embutido dentro do APK. Sem essa variável, o build normal não muda em nada.
+const paraApk = process.env["MESA_APK"] === "1";
+
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    ...(paraApk ? { spa: { enabled: true } } : {}),
   },
 });

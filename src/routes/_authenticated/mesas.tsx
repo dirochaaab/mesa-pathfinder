@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { createCampaign, joinCampaign, listJoinedCampaigns, listMasterCampaigns } from "@/lib/mesa-db";
 import { AppHeader } from "@/components/AppHeader";
 import { displayName } from "@/lib/player";
 
@@ -52,18 +52,11 @@ function MestrePanel() {
   const qc = useQueryClient();
   const [name, setName] = useState("");
   const list = useQuery({
-    queryKey: ["mesas", "mestre", user.id],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("campaigns").select("id,name,code").eq("master_id", user.id).order("created_at", { ascending: false });
-      if (error) throw error;
-      return data;
-    },
+    queryKey: ["mesas", "mestre", user.uid],
+    queryFn: () => listMasterCampaigns(user.uid),
   });
   const create = useMutation({
-    mutationFn: async (n: string) => {
-      const { error } = await supabase.from("campaigns").insert({ name: n, master_id: user.id });
-      if (error) throw error;
-    },
+    mutationFn: (n: string) => createCampaign(n, user.uid),
     onSuccess: () => {
       setName("");
       qc.invalidateQueries({ queryKey: ["mesas"] });
@@ -101,19 +94,11 @@ function JogadorPanel() {
   const navigate = useNavigate();
   const [code, setCode] = useState("");
   const list = useQuery({
-    queryKey: ["mesas", "jogador", user.id],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("campaign_members").select("campaigns(id,name,code)").eq("user_id", user.id);
-      if (error) throw error;
-      return data.map((r) => r.campaigns).filter((c): c is NonNullable<typeof c> => !!c);
-    },
+    queryKey: ["mesas", "jogador", user.uid],
+    queryFn: () => listJoinedCampaigns(user.uid),
   });
   const join = useMutation({
-    mutationFn: async (c: string) => {
-      const { data, error } = await supabase.rpc("join_campaign", { _code: c, _display_name: displayName(user) });
-      if (error) throw error;
-      return data as string;
-    },
+    mutationFn: (c: string) => joinCampaign(c, user),
     onSuccess: (id) => {
       qc.invalidateQueries({ queryKey: ["mesas"] });
       navigate({ to: "/mesa/$id", params: { id } });

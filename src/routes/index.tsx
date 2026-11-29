@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { lovable } from "@/integrations/lovable/index";
-import { supabase } from "@/integrations/supabase/client";
+import { mensagemDeErro, signInWithGoogle, subscribeUser } from "@/lib/auth";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -19,27 +18,23 @@ function Index() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/mesas", replace: true });
+    // já logado (sessão salva) ou acabou de entrar → vai para as mesas
+    return subscribeUser((user) => {
+      if (user) navigate({ to: "/mesas", replace: true });
     });
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_IN" && session) navigate({ to: "/mesas", replace: true });
-    });
-    return () => data.subscription.unsubscribe();
   }, [navigate]);
 
   async function signIn() {
     setBusy(true);
     setError(null);
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
-    });
-    if (result.error) {
-      setError("Não foi possível entrar com o Google. Tente novamente.");
+    try {
+      await signInWithGoogle();
+    } catch (e) {
+      console.error(e);
+      setError(mensagemDeErro(e));
       setBusy(false);
       return;
     }
-    if (result.redirected) return;
     navigate({ to: "/mesas", replace: true });
   }
 

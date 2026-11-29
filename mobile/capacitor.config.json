@@ -1,0 +1,19 @@
+{
+  "appId": "com.mesapathfinder.app",
+  "appName": "Mesa Pathfinder",
+  "webDir": "www",
+  "server": {
+    "url": "https://mesa-pathfinder.lovable.app",
+    "cleartext": false,
+    "allowNavigation": ["mesa-pathfinder.lovable.app"]
+  },
+  "android": {
+    "backgroundColor": "#1b1512"
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": ["google.com"]
+    }
+  }
+}

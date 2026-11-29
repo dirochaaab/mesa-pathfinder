@@ -12,7 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { supabase } from "@/integrations/supabase/client";
+import { subscribeUser } from "@/lib/auth";
 
 function NotFoundComponent() {
   return (
@@ -84,12 +84,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Mesa Pathfinder — Fichas da aventura" },
       { name: "description", content: "Entre com Google, crie ou entre numa mesa e o mestre acompanha todas as fichas." },
-      { name: "author", content: "Lovable" },
+      { name: "author", content: "Mesa Pathfinder" },
       { property: "og:title", content: "Mesa Pathfinder" },
       { property: "og:description", content: "Fichas de Pathfinder compartilhadas com o mestre da mesa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
       // Mobile: "Adicionar à tela inicial" opens the app full-screen with the app's colors.
       { name: "theme-color", content: "#1b1512" },
       { name: "mobile-web-app-capable", content: "yes" },
@@ -133,12 +132,16 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+    let first = true;
+    return subscribeUser((user) => {
+      // a primeira chamada só informa o estado atual; só reagimos a entradas/saídas depois dela
+      if (first) {
+        first = false;
+        return;
+      }
       router.invalidate();
-      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+      if (user) queryClient.invalidateQueries();
     });
-    return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
 
   return (

@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import type { Json } from "@/integrations/supabase/types";
-import { supabase } from "@/integrations/supabase/client";
+import { saveSheet } from "@/lib/mesa-db";
 
-/** Embeds the original sheet (public/ficha.html) and syncs it with the sheets table. */
-export function SheetFrame({ sheetId, initial, canImport = false }: { sheetId: string; initial: Json; canImport?: boolean }) {
+/** Embeds the original sheet (public/ficha.html) and syncs it with Firestore (see src/lib/mesa-db.ts). */
+export function SheetFrame({ sheetId, initial, canImport = false }: { sheetId: string; initial: unknown; canImport?: boolean }) {
   const ref = useRef<HTMLIFrameElement>(null);
   const initialRef = useRef(initial);
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -15,17 +14,13 @@ export function SheetFrame({ sheetId, initial, canImport = false }: { sheetId: s
       if (msg.type === "sheet-ready") {
         ref.current?.contentWindow?.postMessage({ type: "sheet-load", state: initialRef.current }, window.location.origin);
       } else if (msg.type === "sheet-save" && msg.state) {
-        const fields = (msg.state["fields"] ?? {}) as Record<string, unknown>;
         setStatus("saving");
-        supabase
-          .from("sheets")
-          .update({
-            data: msg.state as Json,
-            character_name: typeof fields["nome_personagem"] === "string" ? (fields["nome_personagem"] as string) : null,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", sheetId)
-          .then(({ error }) => setStatus(error ? "error" : "saved"));
+        saveSheet(sheetId, msg.state)
+          .then(() => setStatus("saved"))
+          .catch((e: unknown) => {
+            console.error("Erro ao salvar a ficha", e);
+            setStatus("error");
+          });
       }
     }
     window.addEventListener("message", onMessage);

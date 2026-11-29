@@ -30,3 +30,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+mobile/node_modules
+mobile/android
+mobile/assets
+mobile/package.json
+mobile/package-lock.json
+mobile/aligned.apk
+mobile/mesa-pathfinder.apk
