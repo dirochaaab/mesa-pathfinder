@@ -2740,16 +2740,7 @@ function initAll() {
   renderSpecialAbilities();
   renderDomainsAndSpells();
   recalcAll();
-    // Garante leitura nítida nos títulos dos testes de resistência
-    document.querySelectorAll('div, span, p, label, h1, h2, h3, h4').forEach((el) => {
-      if (el.children.length > 0) return;
-      const txt = (el.textContent || '').trim().toUpperCase();
-      if (txt === 'FORTITUDE' || txt === 'REFLEXOS' || txt === 'VONTADE') {
-        el.style.setProperty('color', '#5c1114', 'important');
-        el.style.setProperty('text-shadow', '0 1px 0 rgba(255, 252, 240, 0.85)', 'important');
-      }
-    });
-  
+}
 
             let autoSaveTimer = null;
     function triggerAutoSave() {
