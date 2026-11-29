@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- The character sheet is the user's original single-file app in `public/ficha.html`, embedded via iframe with `?embed=1`; it syncs with the app through postMessage (`sheet-ready`, `sheet-load`, `sheet-save`). Why: keeps the user's sheet intact instead of rewriting it in React.
+- Access is enforced by RLS: players see only their own sheet; the campaign's master (campaigns.master_id) sees and edits all sheets of that campaign. Joining is only through the `join_campaign(code)` RPC. Why: master access must not depend on client code.
+- "Master" is per campaign (whoever created it), not a global role. Why: the same person can be master in one table and player in another.

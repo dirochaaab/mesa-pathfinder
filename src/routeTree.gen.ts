@@ -10,33 +10,74 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthenticatedMesasRouteImport } from './routes/_authenticated/mesas'
+import { Route as AuthenticatedFichaSheetIdRouteImport } from './routes/_authenticated/ficha.$sheetId'
+import { Route as AuthenticatedMesaIdRouteImport } from './routes/_authenticated/mesa.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedMesasRoute = AuthenticatedMesasRouteImport.update({
+  id: '/mesas',
+  path: '/mesas',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFichaSheetIdRoute =
+  AuthenticatedFichaSheetIdRouteImport.update({
+    id: '/ficha/$sheetId',
+    path: '/ficha/$sheetId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMesaIdRoute = AuthenticatedMesaIdRouteImport.update({
+  id: '/mesa/$id',
+  path: '/mesa/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/mesas': typeof AuthenticatedMesasRoute
+  '/ficha/$sheetId': typeof AuthenticatedFichaSheetIdRoute
+  '/mesa/$id': typeof AuthenticatedMesaIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/mesas': typeof AuthenticatedMesasRoute
+  '/ficha/$sheetId': typeof AuthenticatedFichaSheetIdRoute
+  '/mesa/$id': typeof AuthenticatedMesaIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/_authenticated/mesas': typeof AuthenticatedMesasRoute
+  '/_authenticated/ficha/$sheetId': typeof AuthenticatedFichaSheetIdRoute
+  '/_authenticated/mesa/$id': typeof AuthenticatedMesaIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/mesas' | '/ficha/$sheetId' | '/mesa/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/mesas' | '/ficha/$sheetId' | '/mesa/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/_authenticated/mesas'
+    | '/_authenticated/ficha/$sheetId'
+    | '/_authenticated/mesa/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +89,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/mesas': {
+      id: '/_authenticated/mesas'
+      path: '/mesas'
+      fullPath: '/mesas'
+      preLoaderRoute: typeof AuthenticatedMesasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ficha/$sheetId': {
+      id: '/_authenticated/ficha/$sheetId'
+      path: '/ficha/$sheetId'
+      fullPath: '/ficha/$sheetId'
+      preLoaderRoute: typeof AuthenticatedFichaSheetIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/mesa/$id': {
+      id: '/_authenticated/mesa/$id'
+      path: '/mesa/$id'
+      fullPath: '/mesa/$id'
+      preLoaderRoute: typeof AuthenticatedMesaIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedMesasRoute: typeof AuthenticatedMesasRoute
+  AuthenticatedFichaSheetIdRoute: typeof AuthenticatedFichaSheetIdRoute
+  AuthenticatedMesaIdRoute: typeof AuthenticatedMesaIdRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedMesasRoute: AuthenticatedMesasRoute,
+  AuthenticatedFichaSheetIdRoute: AuthenticatedFichaSheetIdRoute,
+  AuthenticatedMesaIdRoute: AuthenticatedMesaIdRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
