@@ -39,7 +39,7 @@ function MasterView({ mesa }: { mesa: { id: string; name: string; code: string }
     queryFn: async () => {
       const [m, s] = await Promise.all([
         supabase.from("campaign_members").select("user_id,display_name").eq("campaign_id", mesa.id),
-        supabase.from("sheets").select("id,user_id,character_name,player_name,updated_at").eq("campaign_id", mesa.id),
+        supabase.from("sheets").select("id,user_id,character_name,player_name,updated_at,portrait:data->>portrait").eq("campaign_id", mesa.id),
       ]);
       if (m.error) throw m.error;
       if (s.error) throw s.error;
@@ -57,24 +57,36 @@ function MasterView({ mesa }: { mesa: { id: string; name: string; code: string }
         <h2 className="mt-8 font-display text-xl">Fichas dos jogadores</h2>
         {players.isLoading && <p className="mt-4 text-sm text-muted-foreground">Carregando…</p>}
         {players.data?.length === 0 && <p className="mt-4 text-sm text-muted-foreground">Nenhum jogador entrou ainda. Passe o código acima.</p>}
-        <ul className="mt-4 space-y-2">
-          {players.data?.map((p) => (
-            <li key={p.user_id}>
-              {p.sheet ? (
-                <Link to="/ficha/$sheetId" params={{ sheetId: p.sheet.id }} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 hover:border-primary">
-                  <span className="min-w-0">
-                    <span className="block truncate font-display text-foreground">{p.sheet.character_name || "Personagem sem nome"}</span>
-                    <span className="block truncate text-xs text-muted-foreground">{p.display_name}</span>
-                  </span>
-                  <span className="shrink-0 text-xs text-primary">Abrir ficha →</span>
-                </Link>
-              ) : (
-                <div className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
-                  {p.display_name} — ainda não abriu a ficha
+        <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {players.data?.map((p) => {
+            const photo = p.sheet?.portrait;
+            const card = (
+              <>
+                <div className="mx-auto flex size-24 items-center justify-center overflow-hidden rounded-full border-2 border-border bg-secondary">
+                  {photo ? (
+                    <img src={photo} alt={`Retrato de ${p.sheet?.character_name || p.display_name || "personagem"}`} className="size-full object-cover" />
+                  ) : (
+                    <span className="font-display text-3xl text-primary">{(p.sheet?.character_name || p.display_name || "?").charAt(0).toUpperCase()}</span>
+                  )}
                 </div>
-              )}
-            </li>
-          ))}
+                <span className="mt-3 block truncate font-display text-foreground">{p.display_name || "Jogador"}</span>
+                <span className="block truncate text-xs text-muted-foreground">
+                  {p.sheet ? p.sheet.character_name || "Personagem sem nome" : "Ainda não abriu a ficha"}
+                </span>
+              </>
+            );
+            return (
+              <li key={p.user_id}>
+                {p.sheet ? (
+                  <Link to="/ficha/$sheetId" params={{ sheetId: p.sheet.id }} className="block rounded-lg border border-border bg-card p-4 text-center transition-colors hover:border-primary">
+                    {card}
+                  </Link>
+                ) : (
+                  <div className="rounded-lg border border-dashed border-border p-4 text-center opacity-70">{card}</div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </main>
     </div>
