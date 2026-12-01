@@ -1,16 +1,52 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { saveSheet } from "@/lib/mesa-db";
+
+function hasMeaningfulState(state: unknown): state is Record<string, unknown> {
+  if (!state || typeof state !== "object") return false;
+  const values = Object.values(state as Record<string, unknown>);
+  if (values.length === 0) return false;
+  return values.some((v) => {
+    if (Array.isArray(v)) return v.length > 0;
+    if (v && typeof v === "object") return Object.keys(v).length > 0;
+    return v !== "" && v !== null && v !== undefined && v !== false && v !== 0;
+  });
+}
 
 /** Embeds the original sheet (public/ficha.html) and syncs it with Firestore (see src/lib/mesa-db.ts). */
 export function SheetFrame({ sheetId, initial, canImport = false }: { sheetId: string; initial: unknown; canImport?: boolean }) {
   const ref = useRef<HTMLIFrameElement>(null);
-  const initialRef = useRef(initial);
+  const initialRef = useRef<unknown>(initial);
+  const loadedIntoIframeRef = useRef(false);
   const latestStateRef = useRef<Record<string, unknown> | null>(null);
   const hasDirtyRef = useRef(false);
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
 
+  // Mantém initialRef sempre atualizado caso o Firestore entregue os dados após a montagem
+  useEffect(() => {
+    initialRef.current = initial;
+    if (initial && ref.current?.contentWindow) {
+      ref.current.contentWindow.postMessage({ type: "sheet-load", state: initial }, window.location.origin);
+      loadedIntoIframeRef.current = true;
+    }
+  }, [initial]);
+
+  const sendInitialToIframe = useCallback(() => {
+    if (!ref.current?.contentWindow) return;
+    ref.current.contentWindow.postMessage({ type: "sheet-load", state: initialRef.current }, window.location.origin);
+    loadedIntoIframeRef.current = true;
+  }, []);
+
   useEffect(() => {
     function persistNow(stateData: Record<string, unknown>) {
+      // Impede sobrescrever o Firestore com estado vazio antes de carregar a ficha
+      if (!loadedIntoIframeRef.current && hasMeaningfulState(initialRef.current) && !hasMeaningfulState(stateData)) {
+        return Promise.resolve();
+      }
+      if (hasMeaningfulState(initialRef.current) && !hasMeaningfulState(stateData)) {
+        console.warn("Bloqueado salvamento vazio sobre ficha existente.");
+        return Promise.resolve();
+      }
+
       hasDirtyRef.current = false;
       setStatus("saving");
       return saveSheet(sheetId, stateData)
@@ -25,7 +61,7 @@ export function SheetFrame({ sheetId, initial, canImport = false }: { sheetId: s
       if (ev.origin !== window.location.origin) return;
       const msg = ev.data as { type?: string; state?: Record<string, unknown> };
       if (msg.type === "sheet-ready") {
-        ref.current?.contentWindow?.postMessage({ type: "sheet-load", state: initialRef.current }, window.location.origin);
+        sendInitialToIframe();
       } else if (msg.type === "sheet-save" && msg.state) {
         latestStateRef.current = msg.state;
         hasDirtyRef.current = true;
@@ -37,12 +73,13 @@ export function SheetFrame({ sheetId, initial, canImport = false }: { sheetId: s
 
     return () => {
       window.removeEventListener("message", onMessage);
-      // Garante envio final ao Firestore se o usuário clicar em "← Mesas" enquanto ainda havia alteração pendente
       if (hasDirtyRef.current && latestStateRef.current) {
-        void saveSheet(sheetId, latestStateRef.current);
+        if (!hasMeaningfulState(initialRef.current) || hasMeaningfulState(latestStateRef.current)) {
+          void saveSheet(sheetId, latestStateRef.current);
+        }
       }
     };
-  }, [sheetId]);
+  }, [sheetId, sendInitialToIframe]);
 
   async function importFile(file: File) {
     let text = await file.text();
@@ -53,6 +90,7 @@ export function SheetFrame({ sheetId, initial, canImport = false }: { sheetId: s
     try {
       const parsed: unknown = JSON.parse(text);
       if (!parsed || typeof parsed !== "object") throw new Error("empty");
+      loadedIntoIframeRef.current = true;
       ref.current?.contentWindow?.postMessage({ type: "sheet-import", state: parsed }, window.location.origin);
     } catch {
       setStatus("error");
@@ -82,7 +120,13 @@ export function SheetFrame({ sheetId, initial, canImport = false }: { sheetId: s
       <span className="pointer-events-none absolute right-3 top-2 z-10 rounded bg-card/90 px-2 py-1 text-[11px] text-muted-foreground">
         {status === "saving" ? "Salvando…" : status === "saved" ? "Salvo na nuvem" : status === "error" ? "Erro ao salvar" : ""}
       </span>
-      <iframe ref={ref} title="Ficha de personagem" src={sheetSrc} className="h-[calc(100vh-64px)] w-full border-0" />
+      <iframe
+        ref={ref}
+        title="Ficha de personagem"
+        src={sheetSrc}
+        onLoad={sendInitialToIframe}
+        className="h-[calc(100vh-64px)] w-full border-0"
+      />
     </div>
   );
 }
