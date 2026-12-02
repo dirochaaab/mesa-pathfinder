@@ -1055,6 +1055,11 @@ select {
   color: #4a2c11;
   cursor: pointer;
 }
+/* Texto da Breve História contornando a foto e preenchendo embaixo */
+.portrait-wrapper { display: block !important; }
+.portrait-wrapper::after { content: ""; display: table; clear: both; }
+.portrait-slot { float: left; margin: 0 14px 8px 0 !important; }
+.portrait-story { width: auto !important; }
   
 </style>
 </head>
