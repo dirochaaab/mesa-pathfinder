@@ -1060,7 +1060,10 @@ select {
 .portrait-wrapper::after { content: ""; display: table; clear: both; }
 .portrait-slot { float: left; margin: 0 14px 8px 0 !important; }
 .portrait-story { width: auto !important; }
-  
+  /* Barra inferior com 5 botões iguais na mesma linha */
+.bottom-nav { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 3px !important; padding: 5px 4px !important; }
+.nav-tab { padding: 4px 1px !important; min-width: 0 !important; }
+.nav-tab span:last-child { font-size: 8.5px !important; letter-spacing: 0 !important; white-space: nowrap !important; }
 </style>
 </head>
 <body>
