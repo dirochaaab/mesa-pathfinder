@@ -981,7 +981,81 @@ select {
   text-shadow: none !important;
 }
 
-
+/* Modo de leitura livre no pergaminho (sem caixas com scroll interno) */
+.clean-entry {
+  position: relative;
+  padding: 10px 30px 10px 4px;
+  border-bottom: 1px dashed rgba(120, 84, 31, 0.35);
+}
+.clean-entry:last-child {
+  border-bottom: none;
+}
+.clean-entry-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #5c1114;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.clean-entry-meta {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4a2c11;
+  margin-top: 2px;
+  cursor: pointer;
+}
+.clean-entry-desc {
+  font-size: 14px;
+  color: #241609;
+  line-height: 1.45;
+  margin-top: 4px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  cursor: pointer;
+}
+.clean-del-btn {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(139, 30, 30, 0.35);
+  background: rgba(139, 30, 30, 0.08);
+  color: #7a1616;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.clean-del-btn:active {
+  background: rgba(139, 30, 30, 0.22);
+}
+.clean-edit-box {
+  background: rgba(255, 250, 235, 0.65);
+  border: 1px solid rgba(120, 84, 31, 0.45);
+  border-radius: 6px;
+  padding: 8px 28px 8px 8px;
+  margin: 4px 0;
+  position: relative;
+}
+.clean-edit-done {
+  margin-top: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 4px;
+  border: 1px solid #8c6223;
+  background: #f3e4c3;
+  color: #4a2c11;
+  cursor: pointer;
+}
+  
 </style>
 </head>
 <body>
