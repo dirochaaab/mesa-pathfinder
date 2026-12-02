@@ -935,7 +935,7 @@ input:focus,select:focus,textarea:focus{background:#fffdf7!important;}
   .class-level-grid{grid-template-columns:1fr;}
 }
 .grid-2{align-items:end;}
-  /* Correção definitiva de contraste no tema pergaminho */
+/* Correção definitiva de contraste no tema pergaminho */
 :root {
   --gold-bright: #5c1114 !important;
   --gold-mid: #6e1518 !important;
@@ -966,6 +966,11 @@ input:focus,select:focus,textarea:focus{background:#fffdf7!important;}
 [style*="color:var(--gold-bright)"],
 [style*="color: var(--gold-bright)"],
 [style*="color:var(--gold-mid)"],
+[style*="color: var(--gold-mid)"] {
+  color: #5c1114 !important;
+  text-shadow: 0 1px 0 rgba(255, 252, 240, 0.85) !important;
+}
+
 /* Garante texto escuro e legível dentro de todos os campos de preenchimento */
 #domainsSpellsContainer div[style*="background:#140f0b"] input,
 #domainsSpellsContainer div[style*="background:#140f0b"] textarea,
@@ -976,12 +981,6 @@ select {
   text-shadow: none !important;
 }
 
-#domainsSpellsContainer div[style*="background:#140f0b"] span,
-#domainsSpellsContainer div[style*="background:#140f0b"] input,
-#domainsSpellsContainer div[style*="background:#140f0b"] textarea {
-  color: #f5ebd6 !important;
-  text-shadow: none !important;
-}
 
 </style>
 </head>
