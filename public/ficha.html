@@ -1078,8 +1078,8 @@ select {
     <div class="pf-card">
       <div class="pf-header-ribbon">Retrato da Personagem</div>
       <input type="file" id="portraitInput" accept="image/*" style="display:none" onchange="handlePortraitUpload(event)">
-      <div class="portrait-wrapper">
-        <div class="portrait-slot" id="portraitSlot">
+      <div class="portrait-wrapper" style="display:block !important; overflow:hidden;">
+        <div class="portrait-slot" id="portraitSlot" style="float:left; margin:0 14px 8px 0;">
           <div class="portrait-frame" id="portraitPreview" role="button" tabindex="0" aria-label="Clique para escolher a foto do personagem" title="Clique para escolher a foto" onclick="openPortraitPicker()" onkeydown="portraitKeydown(event)">
             <div class="portrait-placeholder">
               <svg viewBox="0 0 24 24"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 4c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 12c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
@@ -1088,7 +1088,7 @@ select {
           </div>
           <button type="button" class="portrait-remove" id="portraitRemove" onclick="removePortrait()" title="Remover foto" aria-label="Remover foto">&times;</button>
         </div>
-            <div class="portrait-story">
+            <div class="portrait-story" style="display:block !important; width:auto !important;">
       <label class="pf-label">Breve História</label>
       <div id="storyReadBox" class="clean-entry-desc" style="margin-top:4px; cursor:pointer; min-height:48px;" onclick="toggleStoryEdit(true)"></div>
       <div id="storyEditBox" class="clean-edit-box" style="display:none; margin-top:4px;">
