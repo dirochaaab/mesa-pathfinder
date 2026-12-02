@@ -2522,8 +2522,117 @@ function addSpecialAbility() {
   renderSpecialAbilities();
   saveState();
 }
-
 function updateSpecialAbility(idx, key, val) {
+  state.specialAbilities[idx][key] = val;
+  saveState();
+}
+
+function removeSpecialAbility(idx) {
+  state.specialAbilities.splice(idx, 1);
+  renderSpecialAbilities();
+  saveState();
+}
+
+/* Spells Table & Domains / Spellbook by Level (0 to 9) */
+function renderSpellSlotsTable() {
+  const container = document.getElementById('spellSlotsTable');
+  const spellAttr = state.fields.spell_ability || 'sab';
+  const attrMod = getEffectiveMod(spellAttr);
+
+  container.innerHTML = state.spellSlots.map((slot, lvl) => {
+    const dc = 10 + lvl + attrMod;
+    return `
+      <div class="spell-table-row">
+        <div class="spell-lvl-badge">${lvl === 0 ? '0' : lvl + 'º'}</div>
+        <input type="text" value="${escapeHtml(slot.known)}" placeholder="—" oninput="updateSpellSlot(${lvl}, 'known', this.value)">
+        <input type="text" readonly value="${dc}">
+        <input type="text" value="${escapeHtml(slot.perDay)}" placeholder="0" oninput="updateSpellSlot(${lvl}, 'perDay', this.value)">
+        ${lvl === 0
+          ? `<input type="text" readonly value="—">`
+          : `<input type="text" value="${escapeHtml(slot.bonus)}" placeholder="0" oninput="updateSpellSlot(${lvl}, 'bonus', this.value)">`
+        }
+      </div>
+    `;
+  }).join('');
+}
+
+function updateSpellSlot(lvl, key, val) {
+  state.spellSlots[lvl][key] = val;
+  saveState();
+}
+
+function renderDomainsAndSpells() {
+  const container = document.getElementById('domainsSpellsContainer');
+  container.innerHTML = state.spellLevels.map((lvlObj, lvl) => {
+    const label = lvl === 0 ? '0º Nível (Truques / Orações)' : `${lvl}º Nível`;
+    return `
+      <div class="dynamic-item" style="border-color: var(--border-bronze);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+          <strong style="color:var(--gold-bright); font-family:Georgia,serif; font-size:16px;">${label}</strong>
+          <span style="font-size:11px; color:var(--text-muted);">Usos / Preparadas:</span>
+        </div>
+        <div class="daily-checks">
+          ${lvlObj.checks.map((chk, cIdx) => `
+            <input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleLevelCheck(${lvl}, ${cIdx}, this.checked)">
+          `).join('')}
+        </div>
+
+        ${lvlObj.spells.map((sp, sIdx) => {
+          const key = `sp_${lvl}_${sIdx}`;
+          const isEditing = !!__editingEntries[key] || (!sp.name && !sp.desc);
+          if (!isEditing) {
+            return `
+              <div class="clean-entry" style="padding-left:28px;">
+                <input type="checkbox" style="position:absolute; left:0; top:9px; width:20px; height:20px; accent-color:#6e0f12;" ${sp.prepared ? 'checked' : ''} onchange="updateSpellEntry(${lvl}, ${sIdx}, 'prepared', this.checked)" title="Preparada / Gasta">
+                <button type="button" class="clean-del-btn" onclick="removeSpellEntry(${lvl}, ${sIdx})" title="Excluir">✕</button>
+                <div class="clean-entry-title" onclick="toggleEntryEdit('${key}', true); renderDomainsAndSpells();">${escapeHtml(sp.name) || 'Magia / Poder'}</div>
+                ${sp.desc ? `<div class="clean-entry-desc" onclick="toggleEntryEdit('${key}', true); renderDomainsAndSpells();">${escapeHtml(sp.desc)}</div>` : ''}
+              </div>
+            `;
+          }
+          return `
+            <div class="clean-edit-box">
+              <button type="button" class="clean-del-btn" onclick="removeSpellEntry(${lvl}, ${sIdx})" title="Excluir">✕</button>
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                <input type="checkbox" style="width:20px; height:20px; accent-color:#6e0f12;" ${sp.prepared ? 'checked' : ''} onchange="updateSpellEntry(${lvl}, ${sIdx}, 'prepared', this.checked)" title="Preparada / Gasta">
+                <input type="text" value="${escapeHtml(sp.name)}" placeholder="Nome da Magia ou Poder de Domínio" style="font-weight:bold;" oninput="updateSpellEntry(${lvl}, ${sIdx}, 'name', this.value)">
+              </div>
+              <textarea rows="3" placeholder="Descrição da magia, alcance, duração, teste de resistência e efeito..." oninput="updateSpellEntry(${lvl}, ${sIdx}, 'desc', this.value)">${escapeHtml(sp.desc)}</textarea>
+              <button type="button" class="clean-edit-done" onclick="toggleEntryEdit('${key}', false); renderDomainsAndSpells();">✓ Concluir</button>
+            </div>
+          `;
+        }).join('')}
+
+        <button type="button" class="btn-medieval btn-add" onclick="addSpellEntry(${lvl})">+ Adicionar Magia / Domínio (${lvl === 0 ? '0º' : lvl + 'º'} Nível)</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleLevelCheck(lvl, cIdx, checked) {
+  state.spellLevels[lvl].checks[cIdx] = checked;
+  saveState();
+}
+
+function addSpellEntry(lvl) {
+  const sIdx = state.spellLevels[lvl].spells.length;
+  state.spellLevels[lvl].spells.push({ name: '', desc: '', prepared: false });
+  toggleEntryEdit(`sp_${lvl}_${sIdx}`, true);
+  renderDomainsAndSpells();
+  saveState();
+}
+
+function updateSpellEntry(lvl, sIdx, key, val) {
+  state.spellLevels[lvl].spells[sIdx][key] = val;
+  saveState();
+}
+
+function removeSpellEntry(lvl, sIdx) {
+  state.spellLevels[lvl].spells.splice(sIdx, 1);
+  renderDomainsAndSpells();
+  saveState();
+}
+
   state.specialAbi
 /* Recalculate All Derived Values */
 function recalcAll() {
