@@ -966,14 +966,16 @@ input:focus,select:focus,textarea:focus{background:#fffdf7!important;}
 [style*="color:var(--gold-bright)"],
 [style*="color: var(--gold-bright)"],
 [style*="color:var(--gold-mid)"],
-[style*="color: var(--gold-mid)"] {
-  color: #5c1114 !important;
-  text-shadow: 0 1px 0 rgba(255, 252, 240, 0.85) !important;
+/* Garante texto escuro e legível dentro de todos os campos de preenchimento */
+#domainsSpellsContainer div[style*="background:#140f0b"] input,
+#domainsSpellsContainer div[style*="background:#140f0b"] textarea,
+input,
+textarea,
+select {
+  color: #241609 !important;
+  text-shadow: none !important;
 }
 
-/* Restaura texto claro dentro das caixas escuras de cada magia já adicionada */
-#domainsSpellsContainer div[style*="background:#140f0b"],
-#domainsSpellsContainer div[style*="background:#140f0b"] strong,
 #domainsSpellsContainer div[style*="background:#140f0b"] span,
 #domainsSpellsContainer div[style*="background:#140f0b"] input,
 #domainsSpellsContainer div[style*="background:#140f0b"] textarea {
