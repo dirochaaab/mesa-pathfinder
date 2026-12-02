@@ -2049,6 +2049,13 @@ function updateSave(id, key, val) {
   saveState();
 }
 
+/* Helper para alternar leitura livre / edição rápida */
+let __editingEntries = {};
+function toggleEntryEdit(key, isEditing) {
+  if (isEditing) __editingEntries[key] = true;
+  else delete __editingEntries[key];
+}
+
 /* Weapons */
 function renderWeapons() {
   const container = document.getElementById('weaponsContainer');
@@ -2056,52 +2063,73 @@ function renderWeapons() {
     container.innerHTML = '<p style="color:var(--text-muted); font-size:14px; text-align:center;">Nenhuma arma adicionada. Toque no botão abaixo para incluir.</p>';
     return;
   }
-  container.innerHTML = state.weapons.map((w, idx) => `
-    <div class="dynamic-item">
-      <div class="dynamic-item-top">
-        <strong style="color:var(--gold-bright); font-family:Georgia,serif;">Arma #${idx + 1}</strong>
-        <button type="button" class="btn-remove" onclick="removeWeapon(${idx})">✕ Remover</button>
+  container.innerHTML = state.weapons.map((w, idx) => {
+    const key = `w_${idx}`;
+    const isEditing = !!__editingEntries[key] || (!w.nome && !w.ataque && !w.dano);
+    if (!isEditing) {
+      const detalhes = [
+        w.ataque ? `Atq: ${escapeHtml(w.ataque)}` : '',
+        w.dano ? `Dano: ${escapeHtml(w.dano)}` : '',
+        w.critico ? `Crít: ${escapeHtml(w.critico)}` : '',
+        w.tipo ? `Tipo: ${escapeHtml(w.tipo)}` : '',
+        w.alcance ? `Alc: ${escapeHtml(w.alcance)}` : '',
+        w.municao ? `Mun: ${escapeHtml(w.municao)}` : ''
+      ].filter(Boolean).join(' • ');
+      return `
+        <div class="clean-entry">
+          <button type="button" class="clean-del-btn" onclick="removeWeapon(${idx})" title="Excluir">✕</button>
+          <div class="clean-entry-title" onclick="toggleEntryEdit('${key}', true); renderWeapons();">${escapeHtml(w.nome) || 'Arma sem nome'}</div>
+          ${detalhes ? `<div class="clean-entry-meta" onclick="toggleEntryEdit('${key}', true); renderWeapons();">${detalhes}</div>` : ''}
+        </div>
+      `;
+    }
+    return `
+      <div class="clean-edit-box">
+        <button type="button" class="clean-del-btn" onclick="removeWeapon(${idx})" title="Excluir">✕</button>
+        <div class="grid-2" style="margin-bottom:6px;">
+          <div>
+            <label class="pf-label">Arma</label>
+            <input type="text" value="${escapeHtml(w.nome)}" placeholder="Ex: Maça Estrela" oninput="updateWeapon(${idx}, 'nome', this.value)">
+          </div>
+          <div>
+            <label class="pf-label">Bônus de Ataque</label>
+            <input type="text" value="${escapeHtml(w.ataque)}" placeholder="Ex: +1" oninput="updateWeapon(${idx}, 'ataque', this.value)">
+          </div>
+        </div>
+        <div class="grid-3" style="margin-bottom:6px;">
+          <div>
+            <label class="pf-label">Crítico</label>
+            <input type="text" value="${escapeHtml(w.critico)}" placeholder="Ex: 20/x2" oninput="updateWeapon(${idx}, 'critico', this.value)">
+          </div>
+          <div>
+            <label class="pf-label">Tipo</label>
+            <input type="text" value="${escapeHtml(w.tipo)}" placeholder="C / P / E" oninput="updateWeapon(${idx}, 'tipo', this.value)">
+          </div>
+          <div>
+            <label class="pf-label">Alcance</label>
+            <input type="text" value="${escapeHtml(w.alcance)}" placeholder="Corpo a corpo" oninput="updateWeapon(${idx}, 'alcance', this.value)">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="pf-label">Munição</label>
+            <input type="text" value="${escapeHtml(w.municao)}" placeholder="—" oninput="updateWeapon(${idx}, 'municao', this.value)">
+          </div>
+          <div>
+            <label class="pf-label">Dano</label>
+            <input type="text" value="${escapeHtml(w.dano)}" placeholder="Ex: 1d8+1" oninput="updateWeapon(${idx}, 'dano', this.value)">
+          </div>
+        </div>
+        <button type="button" class="clean-edit-done" onclick="toggleEntryEdit('${key}', false); renderWeapons();">✓ Concluir</button>
       </div>
-      <div class="grid-2" style="margin-bottom:8px;">
-        <div>
-          <label class="pf-label">Arma</label>
-          <input type="text" value="${escapeHtml(w.nome)}" placeholder="Ex: Maça Estrela" oninput="updateWeapon(${idx}, 'nome', this.value)">
-        </div>
-        <div>
-          <label class="pf-label">Bônus de Ataque</label>
-          <input type="text" value="${escapeHtml(w.ataque)}" placeholder="Ex: +1" oninput="updateWeapon(${idx}, 'ataque', this.value)">
-        </div>
-      </div>
-      <div class="grid-3" style="margin-bottom:8px;">
-        <div>
-          <label class="pf-label">Crítico</label>
-          <input type="text" value="${escapeHtml(w.critico)}" placeholder="Ex: 20/x2" oninput="updateWeapon(${idx}, 'critico', this.value)">
-        </div>
-        <div>
-          <label class="pf-label">Tipo</label>
-          <input type="text" value="${escapeHtml(w.tipo)}" placeholder="C / P / E" oninput="updateWeapon(${idx}, 'tipo', this.value)">
-        </div>
-        <div>
-          <label class="pf-label">Alcance</label>
-          <input type="text" value="${escapeHtml(w.alcance)}" placeholder="Corpo a corpo" oninput="updateWeapon(${idx}, 'alcance', this.value)">
-        </div>
-      </div>
-      <div class="grid-2">
-        <div>
-          <label class="pf-label">Munição</label>
-          <input type="text" value="${escapeHtml(w.municao)}" placeholder="—" oninput="updateWeapon(${idx}, 'municao', this.value)">
-        </div>
-        <div>
-          <label class="pf-label">Dano</label>
-          <input type="text" value="${escapeHtml(w.dano)}" placeholder="Ex: 1d8+1" oninput="updateWeapon(${idx}, 'dano', this.value)">
-        </div>
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 function addWeapon() {
+  const idx = state.weapons.length;
   state.weapons.push({ nome: '', ataque: '', critico: '', tipo: '', alcance: '', municao: '', dano: '' });
+  toggleEntryEdit(`w_${idx}`, true);
   renderWeapons();
   saveState();
 }
@@ -2142,7 +2170,7 @@ function renderSkills() {
               <select style="padding:5px; font-size:13px; width:74px;" onchange="updateSkill(${idx}, 'attr', this.value)">
                 ${ABILITIES.map(a => `<option value="${a.id}" ${sk.attr === a.id ? 'selected' : ''}>${a.abbr}</option>`).join('')}
               </select>
-              <button type="button" class="btn-remove" onclick="removeCustomSkill(${idx})">✕</button>
+              <button type="button" class="clean-del-btn" style="position:static;" onclick="removeCustomSkill(${idx})">✕</button>
             ` : `<span style="font-size:12px; color:var(--gold-mid); font-weight:bold;">${sk.attr.toUpperCase()}</span>`}
           </div>
         </div>
@@ -2211,16 +2239,30 @@ function filterSkills() {
 /* Languages */
 function renderLanguages() {
   const container = document.getElementById('languagesContainer');
-  container.innerHTML = state.languages.map((lang, idx) => `
-    <div style="display:flex; gap:8px; margin-bottom:8px;">
-      <input type="text" value="${escapeHtml(lang)}" placeholder="Ex: Élfico, Celestial..." oninput="updateLanguage(${idx}, this.value)">
-      <button type="button" class="btn-remove" onclick="removeLanguage(${idx})">✕</button>
-    </div>
-  `).join('');
+  container.innerHTML = state.languages.map((lang, idx) => {
+    const key = `lang_${idx}`;
+    const isEditing = !!__editingEntries[key] || !lang;
+    if (!isEditing) {
+      return `
+        <div class="clean-entry" style="padding:6px 28px 6px 4px;">
+          <button type="button" class="clean-del-btn" style="top:4px;" onclick="removeLanguage(${idx})" title="Excluir">✕</button>
+          <div class="clean-entry-desc" style="margin-top:0; font-weight:600;" onclick="toggleEntryEdit('${key}', true); renderLanguages();">${escapeHtml(lang)}</div>
+        </div>
+      `;
+    }
+    return `
+      <div style="display:flex; gap:6px; margin-bottom:6px; align-items:center;">
+        <input type="text" value="${escapeHtml(lang)}" placeholder="Ex: Élfico, Celestial..." oninput="updateLanguage(${idx}, this.value)" onblur="if(this.value.trim()){toggleEntryEdit('${key}', false); renderLanguages();}">
+        <button type="button" class="clean-del-btn" style="position:static;" onclick="removeLanguage(${idx})">✕</button>
+      </div>
+    `;
+  }).join('');
 }
 
 function addLanguage() {
+  const idx = state.languages.length;
   state.languages.push('');
+  toggleEntryEdit(`lang_${idx}`, true);
   renderLanguages();
   saveState();
 }
@@ -2244,51 +2286,72 @@ function renderArmorItems() {
     recalcTotals();
     return;
   }
-  container.innerHTML = state.armorItems.map((it, idx) => `
-    <div class="dynamic-item">
-      <div class="dynamic-item-top">
-        <strong style="color:var(--gold-bright); font-family:Georgia,serif;">Proteção #${idx + 1}</strong>
-        <button type="button" class="btn-remove" onclick="removeArmorItem(${idx})">✕ Remover</button>
+  container.innerHTML = state.armorItems.map((it, idx) => {
+    const key = `arm_${idx}`;
+    const isEditing = !!__editingEntries[key] || !it.nome;
+    if (!isEditing) {
+      const detalhes = [
+        it.tipo ? escapeHtml(it.tipo) : '',
+        `CA: ${formatSigned(parseFloat(it.bonus) || 0)}`,
+        it.pen ? `Pen: ${it.pen}` : '',
+        it.falha ? `Falha: ${it.falha}%` : '',
+        it.peso ? `${it.peso} kg` : ''
+      ].filter(Boolean).join(' • ');
+      return `
+        <div class="clean-entry">
+          <button type="button" class="clean-del-btn" onclick="removeArmorItem(${idx})" title="Excluir">✕</button>
+          <div class="clean-entry-title" onclick="toggleEntryEdit('${key}', true); renderArmorItems();">${escapeHtml(it.nome)}</div>
+          <div class="clean-entry-meta" onclick="toggleEntryEdit('${key}', true); renderArmorItems();">${detalhes}</div>
+          ${it.propriedades ? `<div class="clean-entry-desc" onclick="toggleEntryEdit('${key}', true); renderArmorItems();">${escapeHtml(it.propriedades)}</div>` : ''}
+        </div>
+      `;
+    }
+    return `
+      <div class="clean-edit-box">
+        <button type="button" class="clean-del-btn" onclick="removeArmorItem(${idx})" title="Excluir">✕</button>
+        <div class="grid-2" style="margin-bottom:6px;">
+          <div>
+            <label class="pf-label">Item de Proteção</label>
+            <input type="text" value="${escapeHtml(it.nome)}" placeholder="Ex: Camisão de Malha" oninput="updateArmorItem(${idx}, 'nome', this.value)">
+          </div>
+          <div>
+            <label class="pf-label">Tipo</label>
+            <input type="text" value="${escapeHtml(it.tipo)}" placeholder="Leve / Média / Escudo" oninput="updateArmorItem(${idx}, 'tipo', this.value)">
+          </div>
+        </div>
+        <div class="grid-4" style="margin-bottom:6px;">
+          <div>
+            <label class="pf-label">Bônus</label>
+            <input type="number" value="${it.bonus}" oninput="updateArmorItem(${idx}, 'bonus', this.value)">
+          </div>
+          <div>
+            <label class="pf-label">Pen. Armad.</label>
+            <input type="number" value="${it.pen}" oninput="updateArmorItem(${idx}, 'pen', this.value)">
+          </div>
+          <div>
+            <label class="pf-label">Falha Magia %</label>
+            <input type="number" value="${it.falha}" oninput="updateArmorItem(${idx}, 'falha', this.value)">
+          </div>
+          <div>
+            <label class="pf-label">Peso (kg)</label>
+            <input type="number" step="0.1" value="${it.peso}" oninput="updateArmorItem(${idx}, 'peso', this.value)">
+          </div>
+        </div>
+        <div>
+          <label class="pf-label">Propriedades</label>
+          <input type="text" value="${escapeHtml(it.propriedades)}" placeholder="Desl. Máx., Bônus Des. Máx..." oninput="updateArmorItem(${idx}, 'propriedades', this.value)">
+        </div>
+        <button type="button" class="clean-edit-done" onclick="toggleEntryEdit('${key}', false); renderArmorItems();">✓ Concluir</button>
       </div>
-      <div class="grid-2" style="margin-bottom:8px;">
-        <div>
-          <label class="pf-label">Item de Proteção</label>
-          <input type="text" value="${escapeHtml(it.nome)}" placeholder="Ex: Camisão de Malha" oninput="updateArmorItem(${idx}, 'nome', this.value)">
-        </div>
-        <div>
-          <label class="pf-label">Tipo</label>
-          <input type="text" value="${escapeHtml(it.tipo)}" placeholder="Leve / Média / Escudo" oninput="updateArmorItem(${idx}, 'tipo', this.value)">
-        </div>
-      </div>
-      <div class="grid-4" style="margin-bottom:8px;">
-        <div>
-          <label class="pf-label">Bônus</label>
-          <input type="number" value="${it.bonus}" oninput="updateArmorItem(${idx}, 'bonus', this.value)">
-        </div>
-        <div>
-          <label class="pf-label">Pen. Armad.</label>
-          <input type="number" value="${it.pen}" oninput="updateArmorItem(${idx}, 'pen', this.value)">
-        </div>
-        <div>
-          <label class="pf-label">Falha Magia %</label>
-          <input type="number" value="${it.falha}" oninput="updateArmorItem(${idx}, 'falha', this.value)">
-        </div>
-        <div>
-          <label class="pf-label">Peso (kg)</label>
-          <input type="number" step="0.1" value="${it.peso}" oninput="updateArmorItem(${idx}, 'peso', this.value)">
-        </div>
-      </div>
-      <div>
-        <label class="pf-label">Propriedades</label>
-        <input type="text" value="${escapeHtml(it.propriedades)}" placeholder="Desl. Máx., Bônus Des. Máx..." oninput="updateArmorItem(${idx}, 'propriedades', this.value)">
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
   recalcTotals();
 }
 
 function addArmorItem() {
+  const idx = state.armorItems.length;
   state.armorItems.push({ nome: '', tipo: '', bonus: 0, pen: 0, falha: 0, peso: 0, propriedades: '' });
+  toggleEntryEdit(`arm_${idx}`, true);
   renderArmorItems();
   saveState();
 }
@@ -2317,18 +2380,37 @@ function renderGear() {
     recalcTotals();
     return;
   }
-  container.innerHTML = state.gear.map((g, idx) => `
-    <div style="display:grid; grid-template-columns: 1fr 90px 42px; gap:6px; margin-bottom:8px; align-items:center;">
-      <input type="text" value="${escapeHtml(g.item)}" placeholder="Nome do Item" oninput="updateGear(${idx}, 'item', this.value)">
-      <input type="number" step="0.1" value="${g.peso}" placeholder="Peso" oninput="updateGear(${idx}, 'peso', this.value)">
-      <button type="button" class="btn-remove" onclick="removeGear(${idx})">✕</button>
-    </div>
-  `).join('');
+  container.innerHTML = state.gear.map((g, idx) => {
+    const key = `gear_${idx}`;
+    const isEditing = !!__editingEntries[key] || !g.item;
+    if (!isEditing) {
+      return `
+        <div class="clean-entry" style="padding:6px 28px 6px 4px;">
+          <button type="button" class="clean-del-btn" style="top:4px;" onclick="removeGear(${idx})" title="Excluir">✕</button>
+          <div class="clean-entry-desc" style="margin-top:0;" onclick="toggleEntryEdit('${key}', true); renderGear();">
+            <strong>${escapeHtml(g.item)}</strong>${g.peso ? ` <span style="color:#4a2c11;">(${g.peso} kg)</span>` : ''}
+          </div>
+        </div>
+      `;
+    }
+    return `
+      <div class="clean-edit-box" style="margin-bottom:6px;">
+        <button type="button" class="clean-del-btn" onclick="removeGear(${idx})" title="Excluir">✕</button>
+        <div style="display:grid; grid-template-columns: 1fr 84px; gap:6px; align-items:center;">
+          <input type="text" value="${escapeHtml(g.item)}" placeholder="Nome do Item" oninput="updateGear(${idx}, 'item', this.value)">
+          <input type="number" step="0.1" value="${g.peso}" placeholder="kg" oninput="updateGear(${idx}, 'peso', this.value)">
+        </div>
+        <button type="button" class="clean-edit-done" onclick="toggleEntryEdit('${key}', false); renderGear();">✓ Concluir</button>
+      </div>
+    `;
+  }).join('');
   recalcTotals();
 }
 
 function addGearItem() {
+  const idx = state.gear.length;
   state.gear.push({ item: '', peso: 0 });
+  toggleEntryEdit(`gear_${idx}`, true);
   renderGear();
   saveState();
 }
@@ -2366,19 +2448,33 @@ function recalcTotals() {
 /* Feats & Special Abilities */
 function renderFeats() {
   const container = document.getElementById('featsContainer');
-  container.innerHTML = state.feats.map((f, idx) => `
-    <div class="dynamic-item">
-      <div class="dynamic-item-top">
-        <input type="text" value="${escapeHtml(f.nome)}" placeholder="Nome do Talento" style="font-weight:bold;" oninput="updateFeat(${idx}, 'nome', this.value)">
-        <button type="button" class="btn-remove" onclick="removeFeat(${idx})">✕</button>
+  container.innerHTML = state.feats.map((f, idx) => {
+    const key = `feat_${idx}`;
+    const isEditing = !!__editingEntries[key] || (!f.nome && !f.desc);
+    if (!isEditing) {
+      return `
+        <div class="clean-entry">
+          <button type="button" class="clean-del-btn" onclick="removeFeat(${idx})" title="Excluir">✕</button>
+          <div class="clean-entry-title" onclick="toggleEntryEdit('${key}', true); renderFeats();">${escapeHtml(f.nome) || 'Talento'}</div>
+          ${f.desc ? `<div class="clean-entry-desc" onclick="toggleEntryEdit('${key}', true); renderFeats();">${escapeHtml(f.desc)}</div>` : ''}
+        </div>
+      `;
+    }
+    return `
+      <div class="clean-edit-box">
+        <button type="button" class="clean-del-btn" onclick="removeFeat(${idx})" title="Excluir">✕</button>
+        <input type="text" value="${escapeHtml(f.nome)}" placeholder="Nome do Talento" style="font-weight:bold; margin-bottom:6px;" oninput="updateFeat(${idx}, 'nome', this.value)">
+        <textarea rows="3" placeholder="Benefício / Descrição do talento..." oninput="updateFeat(${idx}, 'desc', this.value)">${escapeHtml(f.desc)}</textarea>
+        <button type=" look" class="clean-edit-done" onclick="toggleEntryEdit('${key}', false); renderFeats();">✓ Concluir</button>
       </div>
-      <textarea placeholder="Benefício / Descrição do talento..." oninput="updateFeat(${idx}, 'desc', this.value)">${escapeHtml(f.desc)}</textarea>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 function addFeat() {
+  const idx = state.feats.length;
   state.feats.push({ nome: '', desc: '' });
+  toggleEntryEdit(`feat_${idx}`, true);
   renderFeats();
   saveState();
 }
@@ -2396,117 +2492,39 @@ function removeFeat(idx) {
 
 function renderSpecialAbilities() {
   const container = document.getElementById('specialAbilitiesContainer');
-  container.innerHTML = state.specialAbilities.map((sa, idx) => `
-    <div class="dynamic-item">
-      <div class="dynamic-item-top">
-        <input type="text" value="${escapeHtml(sa.nome)}" placeholder="Nome da Habilidade / Poder" style="font-weight:bold;" oninput="updateSpecialAbility(${idx}, 'nome', this.value)">
-        <button type="button" class="btn-remove" onclick="removeSpecialAbility(${idx})">✕</button>
+  container.innerHTML = state.specialAbilities.map((sa, idx) => {
+    const key = `sa_${idx}`;
+    const isEditing = !!__editingEntries[key] || (!sa.nome && !sa.desc);
+    if (!isEditing) {
+      return `
+        <div class="clean-entry">
+          <button type="button" class="clean-del-btn" onclick="removeSpecialAbility(${idx})" title="Excluir">✕</button>
+          <div class="clean-entry-title" onclick="toggleEntryEdit('${key}', true); renderSpecialAbilities();">${escapeHtml(sa.nome) || 'Habilidade Especial'}</div>
+          ${sa.desc ? `<div class="clean-entry-desc" onclick="toggleEntryEdit('${key}', true); renderSpecialAbilities();">${escapeHtml(sa.desc)}</div>` : ''}
+        </div>
+      `;
+    }
+    return `
+      <div class="clean-edit-box">
+        <button type="button" class="clean-del-btn" onclick="removeSpecialAbility(${idx})" title="Excluir">✕</button>
+        <input type="text" value="${escapeHtml(sa.nome)}" placeholder="Nome da Habilidade / Poder" style="font-weight:bold; margin-bottom:6px;" oninput="updateSpecialAbility(${idx}, 'nome', this.value)">
+        <textarea rows="3" placeholder="Efeito, usos por dia e regras..." oninput="updateSpecialAbility(${idx}, 'desc', this.value)">${escapeHtml(sa.desc)}</textarea>
+        <button type="button" class="clean-edit-done" onclick="toggleEntryEdit('${key}', false); renderSpecialAbilities();">✓ Concluir</button>
       </div>
-      <textarea placeholder="Efeito, usos por dia e regras..." oninput="updateSpecialAbility(${idx}, 'desc', this.value)">${escapeHtml(sa.desc)}</textarea>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 function addSpecialAbility() {
+  const idx = state.specialAbilities.length;
   state.specialAbilities.push({ nome: '', desc: '' });
+  toggleEntryEdit(`sa_${idx}`, true);
   renderSpecialAbilities();
   saveState();
 }
 
 function updateSpecialAbility(idx, key, val) {
-  state.specialAbilities[idx][key] = val;
-  saveState();
-}
-
-function removeSpecialAbility(idx) {
-  state.specialAbilities.splice(idx, 1);
-  renderSpecialAbilities();
-  saveState();
-}
-
-/* Spells Table & Domains / Spellbook by Level (0 to 9) */
-function renderSpellSlotsTable() {
-  const container = document.getElementById('spellSlotsTable');
-  const spellAttr = state.fields.spell_ability || 'sab';
-  const attrMod = getEffectiveMod(spellAttr);
-
-  container.innerHTML = state.spellSlots.map((slot, lvl) => {
-    const dc = 10 + lvl + attrMod;
-    return `
-      <div class="spell-table-row">
-        <div class="spell-lvl-badge">${lvl === 0 ? '0' : lvl + 'º'}</div>
-        <input type="text" value="${escapeHtml(slot.known)}" placeholder="—" oninput="updateSpellSlot(${lvl}, 'known', this.value)">
-        <input type="text" readonly value="${dc}">
-        <input type="text" value="${escapeHtml(slot.perDay)}" placeholder="0" oninput="updateSpellSlot(${lvl}, 'perDay', this.value)">
-        ${lvl === 0
-          ? `<input type="text" readonly value="—">`
-          : `<input type="text" value="${escapeHtml(slot.bonus)}" placeholder="0" oninput="updateSpellSlot(${lvl}, 'bonus', this.value)">`
-        }
-      </div>
-    `;
-  }).join('');
-}
-
-function updateSpellSlot(lvl, key, val) {
-  state.spellSlots[lvl][key] = val;
-  saveState();
-}
-
-function renderDomainsAndSpells() {
-  const container = document.getElementById('domainsSpellsContainer');
-  container.innerHTML = state.spellLevels.map((lvlObj, lvl) => {
-    const label = lvl === 0 ? '0º Nível (Truques / Orações)' : `${lvl}º Nível`;
-    return `
-      <div class="dynamic-item" style="border-color: var(--border-bronze);">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
-          <strong style="color:var(--gold-bright); font-family:Georgia,serif; font-size:16px;">${label}</strong>
-          <span style="font-size:11px; color:var(--text-muted);">Usos / Preparadas:</span>
-        </div>
-        <div class="daily-checks">
-          ${lvlObj.checks.map((chk, cIdx) => `
-            <input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleLevelCheck(${lvl}, ${cIdx}, this.checked)">
-          `).join('')}
-        </div>
-
-        ${lvlObj.spells.map((sp, sIdx) => `
-          <div style="background:#140f0b; border:1px solid #4a3723; border-radius:6px; padding:8px; margin-bottom:8px;">
-            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
-              <input type="checkbox" style="width:22px; height:22px; accent-color:var(--gold-bright);" ${sp.prepared ? 'checked' : ''} onchange="updateSpellEntry(${lvl}, ${sIdx}, 'prepared', this.checked)" title="Preparada / Gasta">
-              <input type="text" value="${escapeHtml(sp.name)}" placeholder="Nome da Magia ou Poder de Domínio" style="font-weight:bold;" oninput="updateSpellEntry(${lvl}, ${sIdx}, 'name', this.value)">
-              <button type="button" class="btn-remove" onclick="removeSpellEntry(${lvl}, ${sIdx})">✕</button>
-            </div>
-            <textarea placeholder="Descrição da magia, alcance, duração, teste de resistência e efeito..." oninput="updateSpellEntry(${lvl}, ${sIdx}, 'desc', this.value)">${escapeHtml(sp.desc)}</textarea>
-          </div>
-        `).join('')}
-
-        <button type="button" class="btn-medieval btn-add" onclick="addSpellEntry(${lvl})">+ Adicionar Magia / Domínio (${lvl === 0 ? '0º' : lvl + 'º'} Nível)</button>
-      </div>
-    `;
-  }).join('');
-}
-
-function toggleLevelCheck(lvl, cIdx, checked) {
-  state.spellLevels[lvl].checks[cIdx] = checked;
-  saveState();
-}
-
-function addSpellEntry(lvl) {
-  state.spellLevels[lvl].spells.push({ name: '', desc: '', prepared: false });
-  renderDomainsAndSpells();
-  saveState();
-}
-
-function updateSpellEntry(lvl, sIdx, key, val) {
-  state.spellLevels[lvl].spells[sIdx][key] = val;
-  saveState();
-}
-
-function removeSpellEntry(lvl, sIdx) {
-  state.spellLevels[lvl].spells.splice(sIdx, 1);
-  renderDomainsAndSpells();
-  saveState();
-}
-
+  state.specialAbi
 /* Recalculate All Derived Values */
 function recalcAll() {
   const forMod = getEffectiveMod('for');
