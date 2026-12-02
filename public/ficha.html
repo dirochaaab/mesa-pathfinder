@@ -1078,7 +1078,7 @@ select {
     <div class="pf-card">
       <div class="pf-header-ribbon">Retrato da Personagem</div>
       <input type="file" id="portraitInput" accept="image/*" style="display:none" onchange="handlePortraitUpload(event)">
-      <div class="portrait-wrapper" style="display:block !important; overflow:hidden;">
+      <div class="portrait-wrapper" style="display:block !important; overflow:visible !important;">
         <div class="portrait-slot" id="portraitSlot" style="float:left; margin:0 14px 8px 0;">
           <div class="portrait-frame" id="portraitPreview" role="button" tabindex="0" aria-label="Clique para escolher a foto do personagem" title="Clique para escolher a foto" onclick="openPortraitPicker()" onkeydown="portraitKeydown(event)">
             <div class="portrait-placeholder">
@@ -1088,9 +1088,9 @@ select {
           </div>
           <button type="button" class="portrait-remove" id="portraitRemove" onclick="removePortrait()" title="Remover foto" aria-label="Remover foto">&times;</button>
         </div>
-            <div class="portrait-story" style="display:block !important; width:auto !important;">
+            <div class="portrait-story" style="display:block !important; width:100% !important; overflow:visible !important;">
       <label class="pf-label">Breve História</label>
-      <div id="storyReadBox" class="clean-entry-desc" style="margin-top:4px; cursor:pointer; min-height:48px;" onclick="toggleStoryEdit(true)"></div>
+           <div id="storyReadBox" class="clean-entry-desc" style="margin-top:4px; cursor:pointer; min-height:48px; overflow:visible !important;" onclick="toggleStoryEdit(true)"></div>
       <div id="storyEditBox" class="clean-edit-box" style="display:none; margin-top:4px;">
         <textarea id="storyTextarea" data-field="historia_personagem" rows="6" placeholder="Escreva um resumo da origem, personalidade e objetivos do personagem..."></textarea>
         <button type="button" class="clean-edit-done" onclick="toggleStoryEdit(false)">✓ Concluir</button>
