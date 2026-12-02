@@ -1083,10 +1083,15 @@ select {
           </div>
           <button type="button" class="portrait-remove" id="portraitRemove" onclick="removePortrait()" title="Remover foto" aria-label="Remover foto">&times;</button>
         </div>
-        <div class="portrait-story">
-          <label class="pf-label">Breve História</label>
-          <textarea data-field="historia_personagem" placeholder="Origem, motivações, segredos..."></textarea>
-        </div>
+            <div class="portrait-story">
+      <label class="pf-label">Breve História</label>
+      <div id="storyReadBox" class="clean-entry-desc" style="margin-top:4px; cursor:pointer; min-height:48px;" onclick="toggleStoryEdit(true)"></div>
+      <div id="storyEditBox" class="clean-edit-box" style="display:none; margin-top:4px;">
+        <textarea id="storyTextarea" data-field="historia_personagem" rows="6" placeholder="Escreva um resumo da origem, personalidade e objetivos do personagem..."></textarea>
+        <button type="button" class="clean-edit-done" onclick="toggleStoryEdit(false)">✓ Concluir</button>
+      </div>
+    </div>
+
       </div>
     </div>
 
