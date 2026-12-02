@@ -2638,7 +2638,39 @@ function removeSpellEntry(lvl, sIdx) {
   saveState();
 }
 
-  state.specialAbi
+  /* Breve História (leitura limpa / edição rápida) */
+function renderStoryView() {
+  const readBox = document.getElementById('storyReadBox');
+  const ta = document.getElementById('storyTextarea');
+  if (!readBox || !ta) return;
+  const txt = (state.fields && state.fields.historia_personagem) ? state.fields.historia_personagem.trim() : '';
+  if (txt) {
+    readBox.textContent = txt;
+    readBox.style.color = 'var(--ink)';
+  } else {
+    readBox.textContent = 'Toque aqui para escrever a breve história, origem e objetivos do personagem...';
+    readBox.style.color = 'var(--text-muted)';
+  }
+}
+
+function toggleStoryEdit(isEditing) {
+  const readBox = document.getElementById('storyReadBox');
+  const editBox = document.getElementById('storyEditBox');
+  const ta = document.getElementById('storyTextarea');
+  if (!readBox || !editBox || !ta) return;
+  if (isEditing) {
+    readBox.style.display = 'none';
+    editBox.style.display = 'block';
+    ta.focus();
+  } else {
+    state.fields.historia_personagem = ta.value;
+    saveState();
+    renderStoryView();
+    editBox.style.display = 'none';
+    readBox.style.display = 'block';
+  }
+}
+
 /* Recalculate All Derived Values */
 function recalcAll() {
   const forMod = getEffectiveMod('for');
