@@ -935,32 +935,52 @@ input:focus,select:focus,textarea:focus{background:#fffdf7!important;}
   .class-level-grid{grid-template-columns:1fr;}
 }
 .grid-2{align-items:end;}
-  /* Correção de contraste: substitui dourado claro ilegível sobre o fundo de pergaminho */
-.pf-card,
-.pf-card *:not(.pf-header-ribbon):not(.pf-header-ribbon *):not(.btn-medieval):not(.btn-medieval *):not(.btn-remove):not(.btn-remove *):not([style*="background: linear-gradient"]):not([style*="background:#"]):not([style*="background: #"]) {
-  --gold-bright: #5c1114;
-  --gold-mid: #6e1518;
-  --gold-dim: #4a2c11;
+  /* Correção definitiva de contraste no tema pergaminho */
+:root {
+  --gold-bright: #5c1114 !important;
+  --gold-mid: #6e1518 !important;
+  --gold-dim: #4a2c11 !important;
 }
 
-/* Garante leitura em títulos de testes (Fortitude/Reflexos/Vontade) e níveis de magia (1º ao 9º Nível) */
+/* Preserva texto dourado claro APENAS nos cabeçalhos escuros/vermelhos e botões escuros */
+.pf-header-ribbon,
+.pf-header-ribbon *,
+.btn-medieval,
+.btn-medieval *,
+.nav-tab.active,
+.nav-tab.active * {
+  --gold-bright: #f2cf88 !important;
+  --gold-mid: #d4a857 !important;
+  color: #fff6e0 !important;
+}
+
+/* Garante leitura perfeita nos níveis de magia (0º ao 9º Nível), "Usos / Preparadas" e Testes de Resistência */
+#domainsSpellsContainer strong,
+.dynamic-item strong,
+.pf-card strong,
 .pf-card h1,
 .pf-card h2,
 .pf-card h3,
 .pf-card h4,
 .pf-card .serif-title,
-.pf-card [style*="color: #f2cf88"],
-.pf-card [style*="color:#f2cf88"],
-.pf-card [style*="color: #d4a857"],
-.pf-card [style*="color:#d4a857"],
-.pf-card [style*="color: var(--gold-bright)"],
-.pf-card [style*="color:var(--gold-bright)"],
-.pf-card [style*="color: var(--gold-mid)"],
-.pf-card [style*="color:var(--gold-mid)"] {
+[style*="color:var(--gold-bright)"],
+[style*="color: var(--gold-bright)"],
+[style*="color:var(--gold-mid)"],
+[style*="color: var(--gold-mid)"] {
   color: #5c1114 !important;
   text-shadow: 0 1px 0 rgba(255, 252, 240, 0.85) !important;
 }
-  
+
+/* Restaura texto claro dentro das caixas escuras de cada magia já adicionada */
+#domainsSpellsContainer div[style*="background:#140f0b"],
+#domainsSpellsContainer div[style*="background:#140f0b"] strong,
+#domainsSpellsContainer div[style*="background:#140f0b"] span,
+#domainsSpellsContainer div[style*="background:#140f0b"] input,
+#domainsSpellsContainer div[style*="background:#140f0b"] textarea {
+  color: #f5ebd6 !important;
+  text-shadow: none !important;
+}
+
 </style>
 </head>
 <body>
