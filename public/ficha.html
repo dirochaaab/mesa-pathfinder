@@ -3077,28 +3077,55 @@ function initAll() {
         const isEditing = !!item._editing;
         const titulo = (item.titulo || '').trim();
         const desc = (item.desc || '').trim();
+        const nivel = (item.nivel || '').trim();
+        const showNivel = !!(item._showNivel || nivel);
 
         if (!isEditing) {
+          const badgeHtml = nivel
+            ? `<div style="display:inline-block; margin-top:4px; padding:2px 8px; background:linear-gradient(180deg, #4f3518 0%, #2a1a0a 100%); border:1px solid #c99e44; border-radius:3px; color:#f5d98e; font-family:'Cinzel',Georgia,serif; font-size:10px; font-weight:700; letter-spacing:0.6px; text-transform:uppercase;">✦ Magia • ${escapeHtml(nivel)}</div>`
+            : '';
           card.innerHTML = `
             <button type="button" class="clean-del-btn" title="Remover" onclick="removeGrimorioItem(${idx})">&times;</button>
             <div class="clean-entry-title" style="cursor:pointer;" onclick="toggleGrimorioEdit(${idx}, true)">
-              ${titulo ? escapeHtml(titulo) : '<span style="opacity:0.55; font-style:italic;">Sem título (toque para editar)</span>'}
+              ${titulo ? escapeHtml(titulo) : '<span style="opacity:0.55; font-style:italic;">Sem título</span>'}
             </div>
+            ${badgeHtml}
             <div class="clean-entry-desc" style="cursor:pointer; margin-top:4px;" onclick="toggleGrimorioEdit(${idx}, true)">
-              ${desc ? escapeHtml(desc) : '<span style="opacity:0.5; font-style:italic;">Toque para adicionar a descrição...</span>'}
+              ${desc ? escapeHtml(desc) : '<span style="opacity:0.5; font-style:italic;">Toque para editar...</span>'}
             </div>
           `;
         } else {
+          const nivelOptions = ['', '0º Nível (Truque)', '1º Nível', '2º Nível', '3º Nível', '4º Nível', '5º Nível', '6º Nível', '7º Nível', '8º Nível', '9º Nível']
+            .map(opt => `<option value="${opt}" ${nivel === opt ? 'selected' : ''}>${opt || 'Sem nível (Anotação livre)'}</option>`)
+            .join('');
+
+          const nivelAreaHtml = showNivel
+            ? `<div style="margin: 8px 0 4px 0; padding: 8px; background: rgba(42, 26, 10, 0.08); border: 1px dashed #b88a35; border-radius: 4px;">
+                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                   <label class="pf-label" style="margin:0;">Magia / Nível</label>
+                   <button type="button" onclick="toggleGrimorioNivel(${idx}, false)" style="background:none; border:none; color:#7a1c1c; font-size:11px; font-weight:700; cursor:pointer;">✕ Remover nível</button>
+                 </div>
+                 <select onchange="updateGrimorioField(${idx}, 'nivel', this.value)" style="width:100%; padding:7px 8px; border:1px solid #b88a35; border-radius:4px; background:#fffdf7; color:#2a1a0a; font-weight:600;">
+                   ${nivelOptions}
+                 </select>
+               </div>`
+            : `<div style="margin: 8px 0 4px 0;">
+                 <button type="button" onclick="toggleGrimorioNivel(${idx}, true)" style="display:inline-flex; align-items:center; gap:5px; padding:5px 10px; background:linear-gradient(180deg, #4f3518 0%, #2a1a0a 100%); border:1px solid #c99e44; border-radius:3px; color:#f5d98e; font-family:'Cinzel',Georgia,serif; font-size:10px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase; cursor:pointer;">
+                   ✦ Magia / Nível
+                 </button>
+               </div>`;
+
           card.innerHTML = `
             <div class="clean-edit-box">
               <button type="button" class="clean-del-btn" title="Remover" onclick="removeGrimorioItem(${idx})">&times;</button>
               <label class="pf-label">Título</label>
-              <input type="text" value="${escapeHtml(item.titulo || '')}" placeholder="Ex: Ritual, Anotação, Magia..."
-                oninput="updateGrimorioField(${idx}, 'titulo', this.value)" style="margin-bottom:8px;">
-              <label class="pf-label">Descrição</label>
+              <input type="text" value="${escapeHtml(item.titulo || '')}" placeholder="Título ou nome da magia..."
+                     oninput="updateGrimorioField(${idx}, 'titulo', this.value)" style="margin-bottom:2px;">
+              ${nivelAreaHtml}
+              <label class="pf-label" style="margin-top:6px;">Descrição</label>
               <textarea rows="5" placeholder="Escreva livremente aqui..."
-                oninput="updateGrimorioField(${idx}, 'desc', this.value)">${escapeHtml(item.desc || '')}</textarea>
-              <button type="button" class="clean-edit-done" onclick="toggleGrimorioEdit(${idx}, false)">&#10003; Concluir</button>
+                        oninput="updateGrimorioField(${idx}, 'desc', this.value)">${escapeHtml(item.desc || '')}</textarea>
+              <button type="button" class="clean-edit-done" onclick="toggleGrimorioEdit(${idx}, false)">Concluir</button>
             </div>
           `;
         }
@@ -3109,10 +3136,19 @@ function initAll() {
 
     function addGrimorioItem() {
       if (!Array.isArray(state.grimorio)) state.grimorio = [];
-      state.grimorio.push({ titulo: '', desc: '', _editing: true });
+      state.grimorio.push({ titulo: '', nivel: '', desc: '', _showNivel: false, _editing: true });
       saveState();
       renderGrimorio();
     }
+
+    function toggleGrimorioNivel(idx, show) {
+      if (!state.grimorio || !state.grimorio[idx]) return;
+      state.grimorio[idx]._showNivel = show;
+      if (!show) state.grimorio[idx].nivel = '';
+      saveState();
+      renderGrimorio();
+    }
+
 
     function updateGrimorioField(idx, field, val) {
       if (!state.grimorio || !state.grimorio[idx]) return;
