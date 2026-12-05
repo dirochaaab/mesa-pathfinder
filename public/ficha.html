@@ -3074,20 +3074,27 @@ function initAll() {
         const card = document.createElement('div');
         card.className = 'clean-entry-card';
 
-        const isEditing = !!item._editing;
+                const isEditing = !!item._editing;
         const titulo = (item.titulo || '').trim();
         const desc = (item.desc || '').trim();
         const nivel = (item.nivel || '').trim();
         const showNivel = !!(item._showNivel || nivel);
+        const preparada = !!item.preparada;
 
         if (!isEditing) {
+          const checkHtml = nivel
+            ? `<input type="checkbox" ${preparada ? 'checked' : ''} title="Magia preparada / selecionada" onclick="event.stopPropagation();" onchange="toggleGrimorioCheck(${idx}, this.checked)" style="width:17px; height:17px; margin:0; accent-color:#7a1c1c; cursor:pointer; flex-shrink:0;">`
+            : '';
+
           const badgeHtml = nivel
             ? `<div style="display:inline-block; margin-top:4px; padding:2px 8px; background:linear-gradient(180deg, #4f3518 0%, #2a1a0a 100%); border:1px solid #c99e44; border-radius:3px; color:#f5d98e; font-family:'Cinzel',Georgia,serif; font-size:10px; font-weight:700; letter-spacing:0.6px; text-transform:uppercase;">✦ Magia • ${escapeHtml(nivel)}</div>`
             : '';
+
           card.innerHTML = `
             <button type="button" class="clean-del-btn" title="Remover" onclick="removeGrimorioItem(${idx})">&times;</button>
-            <div class="clean-entry-title" style="cursor:pointer;" onclick="toggleGrimorioEdit(${idx}, true)">
-              ${titulo ? escapeHtml(titulo) : '<span style="opacity:0.55; font-style:italic;">Sem título</span>'}
+            <div class="clean-entry-title" style="cursor:pointer; display:flex; align-items:center; gap:8px;" onclick="toggleGrimorioEdit(${idx}, true)">
+              ${checkHtml}
+              <span>${titulo ? escapeHtml(titulo) : '<span style="opacity:0.55; font-style:italic;">Sem título</span>'}</span>
             </div>
             ${badgeHtml}
             <div class="clean-entry-desc" style="cursor:pointer; margin-top:4px;" onclick="toggleGrimorioEdit(${idx}, true)">
@@ -3136,7 +3143,7 @@ function initAll() {
 
     function addGrimorioItem() {
       if (!Array.isArray(state.grimorio)) state.grimorio = [];
-      state.grimorio.push({ titulo: '', nivel: '', desc: '', _showNivel: false, _editing: true });
+      state.grimorio.push({ titulo: '', nivel: '', desc: '', preparada: false, _showNivel: false, _editing: true });
       saveState();
       renderGrimorio();
     }
@@ -3144,10 +3151,20 @@ function initAll() {
     function toggleGrimorioNivel(idx, show) {
       if (!state.grimorio || !state.grimorio[idx]) return;
       state.grimorio[idx]._showNivel = show;
-      if (!show) state.grimorio[idx].nivel = '';
+      if (!show) {
+        state.grimorio[idx].nivel = '';
+        state.grimorio[idx].preparada = false;
+      }
       saveState();
       renderGrimorio();
     }
+
+    function toggleGrimorioCheck(idx, checked) {
+      if (!state.grimorio || !state.grimorio[idx]) return;
+      state.grimorio[idx].preparada = !!checked;
+      saveState();
+    }
+
 
 
     function updateGrimorioField(idx, field, val) {
