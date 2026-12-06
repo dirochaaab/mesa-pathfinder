@@ -3257,6 +3257,182 @@ function initAll() {
       loadInitialState();
       initAll();
     }
+  const RACAS_FICHA = {
+  elfo: {
+    nome: "Elfo",
+    atributos: { des: 2, int: 2, con: -2 },
+    tamanho: "0",
+    deslBasico: "9 m / 6 quad.",
+    deslArmadura: "",
+    tracos: [
+      { nome: "VISÃO NA PENUMBRA", desc: "ENXERGA DUAS VEZES MAIS LONGE QUE OS HUMANOS EM CONDIÇÕES DE PENUMBRA." },
+      { nome: "IMUNIDADE ÉLFICA", desc: "IMUNE A EFEITOS MÁGICOS DE SONO; +2 RACIAL NOS TESTES DE RESISTÊNCIA CONTRA MAGIAS E EFEITOS DE ENCANTAMENTO." },
+      { nome: "MAGIA ÉLFICA", desc: "+2 RACIAL NOS TESTES DE NÍVEL DE CONJURADOR PARA SUPERAR RESISTÊNCIA À MAGIA; +2 RACIAL EM ARTES MÁGICAS PARA IDENTIFICAR PROPRIEDADES DE ITENS MÁGICOS." },
+      { nome: "SENTIDOS AGUÇADOS", desc: "+2 RACIAL NOS TESTES DE PERCEPÇÃO." },
+      { nome: "FAMILIARIDADE COM ARMAS", desc: "PROFICIENTE COM ARCOS LONGOS (SIMPLES OU COMPOSTOS), ESPADAS LONGAS, CIMITARRAS E ARCOS CURTOS (SIMPLES OU COMPOSTOS); TRATA ARMAS COM \"ÉLFICO(A)\" NO NOME COMO ARMAS MARCIAIS." },
+      { nome: "IDIOMAS (ELFO)", desc: "INICIAIS: COMUM, ÉLFICO. ADICIONAIS: CELESTIAL, DRACÔNICO, GNOLL, GNOMO, ORC, SILVESTRE." }
+    ]
+  },
+  gnomo: {
+    nome: "Gnomo",
+    atributos: { con: 2, car: 2, for: -2 },
+    tamanho: "1",
+    deslBasico: "6 m / 4 quad.",
+    deslArmadura: "",
+    tracos: [
+      { nome: "TAMANHO PEQUENO", desc: "+1 NA CA, +1 NAS JOGADAS DE ATAQUE, -1 NO BMC E NA DMC E +4 EM FURTIVIDADE." },
+      { nome: "DESLOCAMENTO LENTO", desc: "DESLOCAMENTO BÁSICO DE 6 METROS." },
+      { nome: "VISÃO NA PENUMBRA", desc: "ENXERGA DUAS VEZES MAIS LONGE QUE OS HUMANOS EM CONDIÇÕES DE PENUMBRA." },
+      { nome: "TREINAMENTO DEFENSIVO", desc: "+4 DE ESQUIVA NA CA CONTRA MONSTROS DO SUBTIPO GIGANTE." },
+      { nome: "MAGIA GNÔMICA", desc: "+1 NA CD CONTRA ILUSÕES CONJURADAS. COM CAR 11+, 1/DIA: FALAR COM ANIMAIS, GLOBOS DE LUZ, PRESTIDIGITAÇÃO ARCANA E SOM FANTASMA (NC = NÍVEL; CD 10 + NÍVEL DA MAGIA + CAR)." },
+      { nome: "ÓDIO", desc: "+1 NAS JOGADAS DE ATAQUE CONTRA HUMANOIDES DO SUBTIPO RÉPTIL E GOBLINOIDE." },
+      { nome: "RESISTÊNCIA A ILUSÕES", desc: "+2 RACIAL NOS TESTES DE RESISTÊNCIA CONTRA MAGIAS E EFEITOS DE ILUSÃO." },
+      { nome: "SENTIDOS AGUÇADOS", desc: "+2 RACIAL NOS TESTES DE PERCEPÇÃO." },
+      { nome: "OBSESSÃO", desc: "+2 RACIAL EM UMA PERÍCIA DE OFÍCIOS OU PROFISSÃO À ESCOLHA." },
+      { nome: "FAMILIARIDADE COM ARMAS", desc: "TRATA QUALQUER ARMA COM \"GNÔMICO(A)\" NO NOME COMO ARMA MARCIAL." },
+      { nome: "IDIOMAS (GNOMO)", desc: "INICIAIS: COMUM, GNOMO, SILVESTRE. ADICIONAIS: ANÃO, DRACÔNICO, ÉLFICO, GIGANTE, GOBLIN, ORC." }
+    ]
+  },
+  meioOrc: {
+    nome: "Meio-orc",
+    atributos: {},
+    escolhaAtributo: 2,
+    tamanho: "0",
+    deslBasico: "9 m / 6 quad.",
+    deslArmadura: "",
+    tracos: [
+      { nome: "VISÃO NO ESCURO", desc: "ENXERGA ATÉ 18 METROS NO ESCURO." },
+      { nome: "INTIMIDADOR", desc: "+2 RACIAL NOS TESTES DE INTIMIDAÇÃO." },
+      { nome: "SANGUE ORC", desc: "CONSIDERADO COMO ORC E COMO HUMANO PARA EFEITOS RELACIONADOS À RAÇA." },
+      { nome: "FEROCIDADE ORC", desc: "1/DIA: QUANDO LEVADO A MENOS DE 0 PV SEM MORRER, LUTA MAIS 1 RODADA COMO INCAPACITADO. NO FIM DO PRÓXIMO TURNO, SE NÃO VOLTAR A TER MAIS DE 0 PV, FICA INCONSCIENTE E COMEÇA A MORRER." },
+      { nome: "FAMILIARIDADE COM ARMAS", desc: "TRATA QUALQUER ARMA COM \"ORC\" NO NOME COMO ARMA MARCIAL." },
+      { nome: "IDIOMAS (MEIO-ORC)", desc: "INICIAIS: COMUM, ORC. ADICIONAIS: ABISSAL, DRACÔNICO, GIGANTE, GNOLL, GOBLIN." }
+    ]
+  },
+  anao: {
+    nome: "Anão",
+    atributos: { con: 2, sab: 2, car: -2 },
+    tamanho: "0",
+    deslBasico: "6 m / 4 quad.",
+    deslArmadura: "6 m / 4 quad.",
+    tracos: [
+      { nome: "DEVAGAR E SEMPRE", desc: "DESLOCAMENTO BÁSICO DE 6 METROS, NUNCA MODIFICADO POR ARMADURA OU CARGA." },
+      { nome: "VISÃO NO ESCURO", desc: "ENXERGA ATÉ 18 METROS NO ESCURO." },
+      { nome: "TREINAMENTO DEFENSIVO", desc: "+4 DE ESQUIVA NA CA CONTRA MONSTROS DO SUBTIPO GIGANTE." },
+      { nome: "GANÂNCIA", desc: "+2 RACIAL EM AVALIAÇÃO PARA DETERMINAR O VALOR DE ITENS NÃO-MÁGICOS COM METAIS OU PEDRAS PRECIOSAS." },
+      { nome: "ÓDIO", desc: "+1 NAS JOGADAS DE ATAQUE CONTRA HUMANOIDES DO SUBTIPO ORC E GOBLINOIDE." },
+      { nome: "ROBUSTO", desc: "+2 RACIAL NOS TESTES DE RESISTÊNCIA CONTRA VENENOS, MAGIAS E HABILIDADES SIMILARES À MAGIA." },
+      { nome: "ESTABILIDADE", desc: "+4 RACIAL NA DMC CONTRA ENCONTRÃO OU DERRUBAR ENQUANTO ESTIVER EM SOLO FIRME." },
+      { nome: "LIGAÇÃO COM PEDRAS", desc: "+2 RACIAL EM PERCEPÇÃO PARA TRABALHOS INCOMUNS DE ALVENARIA EM PAREDES OU PISOS DE PEDRA; TESTA AUTOMATICAMENTE A ATÉ 3 METROS." },
+      { nome: "FAMILIARIDADE COM ARMAS", desc: "PROFICIENTE COM MACHADOS DE BATALHA, PICARETAS PESADAS E MARTELOS DE GUERRA; TRATA ARMAS COM \"ANÃO(Ã)\" NO NOME COMO ARMAS MARCIAIS." },
+      { nome: "IDIOMAS (ANÃO)", desc: "INICIAIS: COMUM, ANÃO. ADICIONAIS: GIGANTE, GNOMO, GOBLIN, ORC, TERRAN, SUBTERRÂNEO." }
+    ]
+  }
+};
+
+function resolverChaveAtributo(sigla) {
+  if (!state.abilities) return null;
+  if (state.abilities[sigla]) return sigla;
+  const mapa = { for: "str", des: "dex", con: "con", int: "int", sab: "wis", car: "cha" };
+  return state.abilities[mapa[sigla]] ? mapa[sigla] : null;
+}
+
+function setFieldValue(nome, valor) {
+  state.fields[nome] = valor;
+  const el = document.querySelector(`[data-field="${nome}"]`);
+  if (el) el.value = valor;
+}
+
+function aplicarRaca(chaveRaca, attrEscolha) {
+  const raca = RACAS_FICHA[chaveRaca];
+  if (!raca) return;
+
+  const prev = state._racialApplied || { atributos: {} };
+  Object.entries(prev.atributos || {}).forEach(([id, delta]) => {
+    if (!state.abilities?.[id]) return;
+    const atual = parseInt(state.abilities[id].score, 10) || 10;
+    state.abilities[id].score = String(atual - delta);
+  });
+
+  const novosDeltas = {};
+  Object.entries(raca.atributos).forEach(([sigla, delta]) => {
+    const id = resolverChaveAtributo(sigla);
+    if (id) novosDeltas[id] = (novosDeltas[id] || 0) + delta;
+  });
+
+  if (raca.escolhaAtributo && attrEscolha) {
+    const id = resolverChaveAtributo(attrEscolha);
+    if (id) novosDeltas[id] = (novosDeltas[id] || 0) + raca.escolhaAtributo;
+  }
+
+  Object.entries(novosDeltas).forEach(([id, delta]) => {
+    const atual = parseInt(state.abilities[id].score, 10) || 10;
+    state.abilities[id].score = String(atual + delta);
+  });
+
+  state._racialApplied = { chave: chaveRaca, atributos: novosDeltas };
+
+  setFieldValue("raca", raca.nome);
+  setFieldValue("tamanho", raca.tamanho);
+  setFieldValue("desl_basico", raca.deslBasico);
+  setFieldValue("desl_armadura", raca.deslArmadura);
+
+  state.specialAbilities = (state.specialAbilities || []).filter((sa) => !sa._fromRace);
+  raca.tracos.forEach((t) => {
+    state.specialAbilities.push({ nome: t.nome, desc: t.desc, _fromRace: true });
+  });
+
+  if (typeof renderAbilities === "function") renderAbilities();
+  if (typeof renderSpecialAbilities === "function") renderSpecialAbilities();
+  if (typeof recalcAll === "function") recalcAll();
+  if (typeof saveState === "function") saveState();
+}
+
+(function montarSeletorDeRaca() {
+  const inputRaca = document.querySelector('[data-field="raca"]');
+  if (!inputRaca || document.getElementById("raceQuickSelect")) return;
+
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;";
+
+  const selRaca = document.createElement("select");
+  selRaca.id = "raceQuickSelect";
+  selRaca.innerHTML = [
+    '<option value="">Aplicar raça...</option>',
+    '<option value="elfo">Elfo</option>',
+    '<option value="gnomo">Gnomo</option>',
+    '<option value="meioOrc">Meio-orc</option>',
+    '<option value="anao">Anão</option>'
+  ].join("");
+
+  const selAttr = document.createElement("select");
+  selAttr.id = "raceAttrSelect";
+  selAttr.style.display = "none";
+  selAttr.innerHTML = [
+    '<option value="for">+2 FOR</option>',
+    '<option value="des">+2 DES</option>',
+    '<option value="con">+2 CON</option>',
+    '<option value="int">+2 INT</option>',
+    '<option value="sab">+2 SAB</option>',
+    '<option value="car">+2 CAR</option>'
+  ].join("");
+
+  selRaca.addEventListener("change", () => {
+    const val = selRaca.value;
+    if (!val) return;
+    selAttr.style.display = val === "meioOrc" ? "" : "none";
+    aplicarRaca(val, selAttr.value);
+  });
+
+  selAttr.addEventListener("change", () => {
+    if (selRaca.value === "meioOrc") aplicarRaca("meioOrc", selAttr.value);
+  });
+
+  wrap.appendChild(selRaca);
+  wrap.appendChild(selAttr);
+  inputRaca.insertAdjacentElement("afterend", wrap);
+})();
+  
   </script>
 </body>
 </html>
